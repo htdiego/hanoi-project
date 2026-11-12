@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict'
+import { PauseClock } from './src/pauseClock.ts'
+const clock = new PauseClock()
+clock.reset(100)
+assert.deepEqual(clock.snapshot(1100), {pause_before_ms:1000,hidden_ms_in_pause:0})
+clock.visibility(true, 1100)
+clock.visibility(false, 31100)
+assert.deepEqual(clock.snapshot(32100), {pause_before_ms:2000,hidden_ms_in_pause:30000})
+clock.visibility(true, 33100)
+assert.deepEqual(clock.snapshot(34100), {pause_before_ms:3000,hidden_ms_in_pause:31000})
+clock.reset(35000, true)
+clock.visibility(false, 36000)
+assert.deepEqual(clock.snapshot(37000), {pause_before_ms:1000,hidden_ms_in_pause:1000})
+clock.reset(40000)
+assert.deepEqual(clock.snapshot(40000), {pause_before_ms:0,hidden_ms_in_pause:0})
+console.log('Pause timing and background exclusion passed')
