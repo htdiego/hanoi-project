@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
 import './App.css'
 import { canDecide, automaticReasons, drawAutomaticHint } from './decisions'
 import hintTemplates from './hints.json'
@@ -7,7 +7,7 @@ import { config } from './config'
 import { PauseClock } from './pauseClock'
 import { createBoard, isSolved, moveDisk, serializeBoard, distance } from './hanoi'
 
-import { logEvent, startGame, exportEvents, logStatus, switchPlayer } from './logger'
+import { initializeLogger, logEvent, startGame, exportEvents, logStatus, subscribeLogStatus, retryUpload, switchPlayer } from './logger'
 
 const monotonicNow = () => performance.now()
 const letters = ['A', 'B', 'C']
@@ -28,10 +28,10 @@ function App() {
   const visits = useRef(new Map<string, number>())
   const lastMove = useRef<{disk: number; from: number; to: number} | null>(null)
   const pickedAt = useRef(0)
-  const [recordStatus, setRecordStatus] = useState(logStatus)
+  const recordStatus = useSyncExternalStore(subscribeLogStatus, logStatus)
+  useEffect(() => { void initializeLogger() }, [])
   function record(type: string, data: Record<string, unknown> = {}) {
     logEvent(type, data)
-    setRecordStatus(logStatus())
   }
   const [started, setStarted] = useState(false)
   const [count, setCount] = useState(3)
@@ -54,7 +54,6 @@ function App() {
       operationClock.current.visibility(hidden, now)
       gameClock.current.visibility(hidden, now)
       logEvent('visibility', { state: hidden ? 'hidden' : 'visible' })
-      setRecordStatus(logStatus())
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
@@ -64,7 +63,6 @@ function App() {
     const timer = window.setTimeout(() => {
       logEvent('hint_dismissed', { dp_id: activeHintId.current, by: 'timeout', is_demo: true })
       activeHintId.current = null
-      setRecordStatus(logStatus())
       pauseClock.current.reset(monotonicNow(), document.hidden)
       setHint('')
     }, config.hint_display_s * 1000)
@@ -104,7 +102,6 @@ function App() {
         logEvent('game_end', { outcome: 'timeout', n_legal_moves: moves,
           n_illegal_attempts: illegalAttempts.current, n_requests: requests,
           active_duration_ms: gameClock.current.snapshot(monotonicNow()).pause_before_ms })
-        setRecordStatus(logStatus())
         setHint('')
         setSelected(null)
         setOutcome('timeout')
@@ -117,7 +114,6 @@ function App() {
     if (started && !finished) finishGame('abandoned', moves, 'restart')
     if (play) {
       startGame(n, serializeBoard(createBoard(n)))
-      setRecordStatus(logStatus())
     }
     const now = monotonicNow()
     gameClock.current.reset(now, document.hidden)
@@ -145,7 +141,6 @@ function App() {
   function nextPlayer() {
     reset(3, false)
     switchPlayer()
-    setRecordStatus(logStatus())
     setStarted(false)
     setMessage('已建立新的匿名代碼，請下一位玩家開始練習。')
   }
@@ -251,7 +246,7 @@ function App() {
     <main className="shell">
       <header><a className="brand" href="./"><span className="brand-mark">▥</span> 河內塔 <span className="brand-en">HANOI</span></a><span className="prototype">互動雛形 · 自由練習</span></header>
       <section className="intro"><span className="eyebrow">一步一步，找到你的解法</span><h1>小小圓盤，大大挑戰。</h1><p>把所有圓盤從 A 柱移到 C 柱。慢慢想，每一步都是新的發現。</p></section>
-      {!started && <section className="welcome" aria-labelledby="welcome-title"><div><span className="eyebrow">準備好了嗎？</span><h2 id="welcome-title">先從一座小塔開始</h2><p>閱讀下方的三個規則，再選擇圓盤數。開始後，點選來源柱，再點選目的柱即可移動。</p><p className="practice-note">匿名代碼與試玩操作會儲存在此瀏覽器，可匯出供組員檢查，不會上傳。</p></div><button className="primary" onClick={() => { reset(count, true); setStarted(true) }}>開始練習 →</button></section>}
+      {!started && <section className="welcome" aria-labelledby="welcome-title"><div><span className="eyebrow">準備好了嗎？</span><h2 id="welcome-title">先從一座小塔開始</h2><p>閱讀下方的三個規則，再選擇圓盤數。開始後，點選來源柱，再點選目的柱即可移動。</p><p className="practice-note">匿名代碼與試玩操作會先儲存在此裝置，連線後傳送至{recordStatus.target}，供組員驗證流程。這是試玩版本，尚非正式研究收集。</p></div><button className="primary" disabled={!recordStatus.ready} onClick={() => { reset(count, true); setStarted(true) }}>{recordStatus.ready ? '開始練習 →' : '正在準備紀錄…'}</button></section>}
       {started && solved && <section className="completion" aria-labelledby="complete-title"><span className="complete-icon" aria-hidden="true">✓</span><div><span className="eyebrow">挑戰完成</span><h2 id="complete-title">你把整座塔搬過來了！</h2><p>這次完成 {count} 個圓盤，共走了 {moves} 步。</p></div><div className="completion-actions"><button className="primary" onClick={() => reset()}>再玩一次</button><button className="restart" onClick={() => { reset(count, false); setStarted(false) }}>回到開始</button></div></section>}
       {started && outcome && outcome !== 'solved' && <section className="completion" role="status"><div><h2>{outcome === 'timeout' ? '這局時間到了' : '這局已結束'}</h2><p>已完成 {moves} 步。休息一下，準備好再挑戰。</p></div><button className="primary" onClick={() => reset()}>再玩一局</button><button className="restart" onClick={() => { reset(count, false); setStarted(false) }}>回到開始</button></section>}
       <section className="game" aria-label="河內塔遊戲">
@@ -261,7 +256,7 @@ function App() {
         <aside className="hint-panel" aria-label="提示區"><div className="hint-copy"><span className="section-label">思考小幫手 · 示範提示</span><p role="status">{hint || (solved ? '挑戰已完成，下一局再一起思考。' : '需要一點靈感嗎？提示會出現在這裡。')}</p><small>{!started ? '開始練習後可使用。' : requests >= config.max_requests_per_game ? '這局的提示次數已用完。' : cooldown > 0 || movesToHint > 0 ? `還需${movesToHint > 0 ? `完成 ${movesToHint} 步合法移動` : ''}${cooldown > 0 && movesToHint > 0 ? '，並' : ''}${cooldown > 0 ? `等待 ${cooldown} 秒` : ''}。` : `提示顯示 ${config.hint_display_s} 秒，或在下一次合法移動後消失。`}</small></div><button className="hint-button" disabled={!started || finished || requests >= config.max_requests_per_game || cooldown > 0 || movesToHint > 0} onClick={requestHint}>我要提示 <span>{config.max_requests_per_game - requests} / {config.max_requests_per_game}</span></button></aside>
         <div className="game-footer"><span>每局限時 {config.game_time_limit_s / 60} 分鐘 · 點選來源柱 → 目的柱</span><button className="restart" disabled={!started || finished} onClick={() => finishGame('abandoned', moves, 'player_requested')}>結束這局</button><button className="restart" disabled={!started} onClick={() => reset()}>↻ {solved ? '再挑戰一次' : '重新開始'}</button></div>
       </section>
-      <section className="local-records" aria-label="試玩紀錄"><div><strong>本機試玩紀錄</strong><p>匿名玩家：{recordStatus.playerId.slice(0, 8)} · 換人試玩請按「換下一位玩家」</p><p>目前 {recordStatus.count} 筆事件 · 僅供流程測試，尚非正式研究資料。</p>{recordStatus.error && <p role="alert">{recordStatus.error}</p>}</div><div className="record-actions"><button className="restart" disabled={started && !finished} onClick={nextPlayer}>換下一位玩家</button><button className="restart" disabled={!recordStatus.count} onClick={exportEvents}>匯出 JSONL</button></div></section>
+      <section className="local-records" aria-label="試玩紀錄"><div><strong>試玩紀錄 · {recordStatus.target}</strong><p>匿名玩家：{recordStatus.playerId.slice(0, 8)} · 換人試玩請按「換下一位玩家」</p><p role="status">共 {recordStatus.count} 筆 · 已送達 {recordStatus.sent} 筆 · 待傳送 {recordStatus.pending} 筆{recordStatus.busy ? ' · 傳送中' : ''}</p>{recordStatus.legacyCount > 0 && <p>含 {recordStatus.legacyCount} 筆舊版本機紀錄，可匯出，不會自動上傳。</p>}{recordStatus.error && <p role="alert">{recordStatus.error}</p>}</div><div className="record-actions"><button className="restart" disabled={!recordStatus.ready || (started && !finished)} onClick={nextPlayer}>換下一位玩家</button><button className="restart" disabled={!recordStatus.ready || recordStatus.busy} onClick={retryUpload}>重新傳送</button><button className="restart" disabled={!recordStatus.count} onClick={() => { void exportEvents() }}>匯出 JSONL</button></div></section>
       <section className="rules"><div className="rule-title"><span className="eyebrow">HOW TO PLAY</span><h2>三個簡單規則</h2></div><div><b>01</b><h3>一次移動一個</h3><p>每次只能拿起最上面的圓盤。</p></div><div><b>02</b><h3>小的放在上面</h3><p>大圓盤不能疊在小圓盤上。</p></div><div><b>03</b><h3>全部移到 C 柱</h3><p>保持大小順序，完成整座塔。</p></div></section>
       <footer>河內塔探索室 <span>慢慢來，思考也是遊戲的一部分。</span></footer>
     </main>

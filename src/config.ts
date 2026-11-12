@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.11.0-pilot'
+export const APP_VERSION = '0.12.0-pilot'
 export const config = Object.freeze({
   mode: 'prototype',
   game_time_limit_s: 600,
