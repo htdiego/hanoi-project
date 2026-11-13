@@ -2,7 +2,7 @@
 
 React + TypeScript + Vite，使用 Firebase Anonymous Auth、Firestore Standard 與靜態 Hosting。**不需要 Cloud Functions 或 Blaze**。原 Functions 版本保留於 `backend` 分支。
 
-目前是 **0.13.0-spark-pilot**。事件固定 `is_pilot=true`、`is_practice=true`、`mode=prototype`；仍是組員試玩與串接驗證版，尚非正式研究收集。
+目前是 **0.13.1-spark-pilot**。事件固定 `is_pilot=true`、`is_practice=true`、`mode=prototype`；仍是組員試玩與串接驗證版，尚非正式研究收集。
 
 ## 本機啟動
 
@@ -90,3 +90,5 @@ npm run export:events -- --cloud --confirm-cloud --kind pilot
 - 正式同意、固定局序、完整子目標提示、JS/Python 共用距離表，以及關頁／重新整理造成的未完成局處理仍待完成。
 
 安全規則、驗證邊界與資料結構見 [交接文件](docs/backend-handoff.md)，部署步驟見 [設定說明](docs/backend-setup.md)。
+
+單一玩家的用量量測與固定遊玩步驟見 [玩家用量測試](docs/player-usage-scenarios.md)。網頁的「匯出用量報告」提供每位玩家已確認的 SDK 文件寫入次數與排除索引的文件大小估算；統計只存在本機，不額外寫入 Firestore。

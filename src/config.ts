@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.13.0-spark-pilot'
+export const APP_VERSION = '0.13.1-spark-pilot'
 export const config = Object.freeze({
   mode: 'prototype',
   game_time_limit_s: 600,

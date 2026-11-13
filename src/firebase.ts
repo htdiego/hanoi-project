@@ -3,6 +3,7 @@ import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import { createFirestoreUploader } from './firestoreUpload'
 import type { ClientEvent } from './eventQueue.ts'
+import { createUsageRecorder } from './usage'
 
 const target = import.meta.env.VITE_FIREBASE_TARGET ?? 'emulator'
 if (target !== 'emulator' && target !== 'cloud') throw new Error('VITE_FIREBASE_TARGET 必須為 emulator 或 cloud')
@@ -30,7 +31,10 @@ if (target === 'emulator') {
   connectFirestoreEmulator(db, host, Number(import.meta.env.VITE_FIREBASE_FIRESTORE_PORT ?? 8080))
 }
 export const queueName = `hanoi-events-v2-${target}-${projectId}`
-const upload = createFirestoreUploader(db)
+export const usageRecorder = createUsageRecorder(`${queueName}-write-usage-v1`, {
+  getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+})
+const upload = createFirestoreUploader(db, 15_000, usageRecorder.observe)
 let signingIn: Promise<string> | null = null
 export function ensureAnonymousUser(): Promise<string> {
   if (!signingIn) {

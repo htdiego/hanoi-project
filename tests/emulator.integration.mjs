@@ -20,7 +20,7 @@ if (process.env.GCLOUD_PROJECT !== projectId || !process.env.FIRESTORE_EMULATOR_
 const admin = getAdminFirestore(initializeAdminApp({ projectId }))
 const clients = []
 setLogLevel('silent') // Expected permission-denied tests should not flood the console.
-async function client(login = true, timeout = 15000) {
+async function client(login = true, timeout = 15000, onWrite) {
   const app = initializeApp({ projectId, apiKey: 'demo-api-key', appId: 'demo-test' }, crypto.randomUUID())
   const auth = initializeAuth(app, { persistence: inMemoryPersistence })
   connectAuthEmulator(auth, `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`, { disableWarnings: true })
@@ -29,7 +29,7 @@ async function client(login = true, timeout = 15000) {
   connectFirestoreEmulator(db, host, Number(port))
   clients.push({ app, db })
   const uid = login ? (await signInAnonymously(auth)).user.uid : 'not-signed-in'
-  return { db, uid, upload: createFirestoreUploader(db, timeout) }
+  return { db, uid, upload: createFirestoreUploader(db, timeout, onWrite) }
 }
 function rawBatch(db, uid, event, { marker = true, register = true, id = documentId(event) } = {}) {
   const batch = writeBatch(db)
@@ -69,6 +69,20 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
       const replies = await Promise.all([first.upload(first.uid, [original]), first.upload(first.uid, [reordered])])
       assert.ok(replies.every(reply => reply.acceptedEventIds[0] === original.event_id))
       assert.equal((await admin.collection('events').count().get()).data().count, before)
+    })
+    await t.test('usage observes successful document writes including no-op retries without creating measurement documents', async () => {
+      const observations = []
+      const measured = await client(true, 15000, observation => observations.push(observation))
+      const event = game()
+      await measured.upload(measured.uid,[event])
+      await measured.upload(measured.uid,[event])
+      const confirmed = observations.filter(item => item.outcome === 'confirmed')
+      assert.equal(confirmed.reduce((sum,item) => sum+item.documentWrites,0),6)
+      assert.deepEqual(confirmed.map(item => [item.phase,item.documentWrites]),[['registration',2],['event',2],['event',2]])
+      const before = (await admin.collection('events').count().get()).data().count
+      const brokenMeasurement = createFirestoreUploader(measured.db,15000,() => { throw new Error('blocked local storage') })
+      assert.deepEqual((await brokenMeasurement(measured.uid,[event])).acceptedEventIds,[event.event_id])
+      assert.equal((await admin.collection('events').count().get()).data().count,before)
     })
     await t.test('valid 4/5-disk moves and illegal attempts stay within the Rules budget', async () => {
       const template = allTypes()[2]

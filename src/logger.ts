@@ -1,8 +1,9 @@
 import { browserIdentity, newBrowserIdentity } from './identity'
 import { APP_VERSION, config, CONFIG_HASH } from './config'
 import { EventQueue, type ClientEvent } from './eventQueue.ts'
-import { ensureAnonymousUser, firebaseTarget, queueName, uploadEvents } from './firebase'
+import { ensureAnonymousUser, firebaseTarget, queueName, uploadEvents, usageRecorder } from './firebase'
 import { MAX_UPLOAD_EVENTS } from './firestoreUpload'
+import { buildUsageReport } from './usage'
 
 const LEGACY_KEY = 'hanoi-pilot-events-v1'
 let events: Record<string, unknown>[] = []
@@ -160,6 +161,17 @@ export async function exportEvents() {
   const link = document.createElement('a')
   link.href = url
   link.download = `hanoi-pilot-${firebaseTarget}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+export async function exportUsageReport() {
+  await writes
+  if (!queue) return
+  const report = { target: firebaseTarget, ...buildUsageReport(await queue.all(), usageRecorder.snapshot()) }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `hanoi-usage-${firebaseTarget}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

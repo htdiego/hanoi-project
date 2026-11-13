@@ -1,6 +1,6 @@
 # Spark 版前後端交接
 
-版本 0.13.0-spark-pilot。分支 `codex/spark-firestore`，原 Functions 實作在 `backend`。這版不部署也不呼叫 Cloud Functions。
+版本 0.13.1-spark-pilot。分支 `codex/spark-firestore`，原 Functions 實作在 `backend`。這版不部署也不呼叫 Cloud Functions。0.13.1 增加本機用量報告，不改變事件格式、提示規則或 Firestore 資料結構。
 
 ## 上傳與確認
 
