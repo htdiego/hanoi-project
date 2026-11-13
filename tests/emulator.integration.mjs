@@ -4,139 +4,188 @@ import { mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { initializeApp } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
+import { initializeApp as initializeAdminApp } from 'firebase-admin/app'
+import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore'
+import { initializeApp, deleteApp } from 'firebase/app'
+import { initializeAuth, inMemoryPersistence, connectAuthEmulator, signInAnonymously } from 'firebase/auth'
+import { getFirestore, connectFirestoreEmulator, writeBatch, doc, getDoc, getDocs, collection, deleteDoc, disableNetwork, enableNetwork, terminate, setLogLevel } from 'firebase/firestore'
+import { createFirestoreUploader } from '../src/firestoreUpload.ts'
+import { documentId } from '../src/eventSchema.ts'
+import { game, allTypes } from './fixtures.ts'
 
-const projectId = 'demo-hanoi-collect'
-if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
-  throw new Error('此測試只能透過 npm run test:emulator 在本機模擬器執行。')
+const projectId = 'demo-hanoi-spark-tests'
+if (process.env.GCLOUD_PROJECT !== projectId || !process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+  throw new Error('請使用 npm run test:emulator；測試必須在隔離的 demo 專案執行。')
 }
-const db = getFirestore(initializeApp({ projectId }))
-const endpoint = `http://127.0.0.1:5001/${projectId}/asia-east1/uploadEvents`
-async function anonymous() {
-  const response = await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
-  })
-  assert.equal(response.status, 200)
-  return response.json()
+const admin = getAdminFirestore(initializeAdminApp({ projectId }))
+const clients = []
+setLogLevel('silent') // Expected permission-denied tests should not flood the console.
+async function client(login = true, timeout = 15000) {
+  const app = initializeApp({ projectId, apiKey: 'demo-api-key', appId: 'demo-test' }, crypto.randomUUID())
+  const auth = initializeAuth(app, { persistence: inMemoryPersistence })
+  connectAuthEmulator(auth, `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`, { disableWarnings: true })
+  const db = getFirestore(app)
+  const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':')
+  connectFirestoreEmulator(db, host, Number(port))
+  clients.push({ app, db })
+  const uid = login ? (await signInAnonymously(auth)).user.uid : 'not-signed-in'
+  return { db, uid, upload: createFirestoreUploader(db, timeout) }
 }
-async function upload(events, token) {
-  const response = await fetch(endpoint, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ data: { events } }),
-  })
-  return { status: response.status, body: await response.json() }
-}
-function game(overrides = {}) {
-  return {
-    event_id: crypto.randomUUID(), player_id: crypto.randomUUID(), session_id: crypto.randomUUID(), game_id: crypto.randomUUID(), seq: 1,
-    t_client: new Date().toISOString(), t_mono_ms: 100, app_version: '0.12.0-pilot', config_hash: 'integration-test',
-    is_pilot: true, is_practice: true, type: 'game_start', n_disks: 3, attempt_no: 1,
-    start_state: '0,0,0', mode: 'prototype', optimal_total: 7, ...overrides,
+function rawBatch(db, uid, event, { marker = true, register = true, id = documentId(event) } = {}) {
+  const batch = writeBatch(db)
+  if (register) {
+    batch.set(doc(db, 'players', event.player_id), { owner_uid: uid }, { merge: true })
+    batch.set(doc(db, 'sessions', event.session_id), { owner_uid: uid, player_id: event.player_id }, { merge: true })
   }
+  batch.set(doc(db, 'events', id), { event, owner_uid: uid }, { mergeFields: ['event','owner_uid'] })
+  if (marker) batch.set(doc(db, 'eventIds', event.event_id), { owner_uid: uid, document_id: id }, { merge: true })
+  return batch
 }
-test('real Auth → callable Function → Firestore contracts', { timeout: 120_000 }, async t => {
-  const first = await anonymous(), other = await anonymous()
-  const original = game()
-  await t.test('anonymous token is mandatory', async () => {
-    const response = await upload([original])
-    assert.equal(response.status, 401)
-    assert.equal(response.body.error.status, 'UNAUTHENTICATED')
-  })
-  await t.test('accept and retain raw payload with trusted ownership metadata', async () => {
-    const response = await upload([original], first.idToken)
-    assert.equal(response.status, 200, JSON.stringify(response.body))
-    assert.deepEqual(response.body.result.acceptedEventIds, [original.event_id])
-    const snapshot = await db.doc(`events/${original.session_id}_1`).get()
-    assert.deepEqual(snapshot.get('event'), original)
-    assert.equal(snapshot.get('owner_uid'), first.localId)
-    assert.ok(snapshot.get('received_at'))
-  })
-  await t.test('lost acknowledgment and concurrent retries remain a single event', async () => {
-    const before = (await db.collection('events').count().get()).data().count
-    const reversed = Object.fromEntries(Object.entries(original).reverse())
-    for (const response of await Promise.all([upload([original], first.idToken), upload([reversed], first.idToken)])) {
-      assert.equal(response.status, 200)
-      assert.deepEqual(response.body.result.acceptedEventIds, [original.event_id])
-    }
-    assert.equal((await db.collection('events').count().get()).data().count, before)
-  })
-  await t.test('same document ID with altered content is rejected and never overwrites', async () => {
-    const response = await upload([{ ...original, t_mono_ms: 101 }], first.idToken)
-    assert.equal(response.body.result.rejected[0].code, 'event-conflict')
-    assert.equal((await db.doc(`events/${original.session_id}_1`).get()).get('event.t_mono_ms'), 100)
-  })
-  await t.test('another UID cannot append to an existing player', async () => {
-    const response = await upload([game({ player_id: original.player_id })], other.idToken)
-    assert.equal(response.body.result.rejected[0].code, 'owner-mismatch')
-  })
-  await t.test('session and event UUID cannot be reassigned', async () => {
-    const sessionConflict = await upload([game({ session_id: original.session_id, seq: 2 })], first.idToken)
-    assert.equal(sessionConflict.body.result.rejected[0].code, 'owner-mismatch')
-    const idConflict = await upload([game({ event_id: original.event_id })], first.idToken)
-    assert.equal(idConflict.body.result.rejected[0].code, 'event-id-conflict')
-  })
-  await t.test('invalid event is rejected individually while another event is accepted', async () => {
-    const valid = game(), invalid = game({ email: 'not-allowed@example.com' })
-    const response = await upload([valid, invalid], first.idToken)
-    assert.deepEqual(response.body.result.acceptedEventIds, [valid.event_id])
-    assert.deepEqual(response.body.result.rejected, [{ eventId: invalid.event_id, retryable: false, code: 'invalid-event' }])
-  })
-  await t.test('none decision points are stored without requiring hint_shown', async () => {
-    const decision = { ...game(), type: 'decision_point', dp_id: crypto.randomUUID(), move_idx: 2,
-      trigger_reasons: ['long_pause'], state: '1,2,0', dist: 5, pause_ms: 10000, moves_since_progress: 0,
-      probs: { none: .25, review: .25, subgoal: .25, planning: .25 }, arm: 'none', rng_draw: 0.1, is_demo: true }
-    for (const key of ['n_disks', 'attempt_no', 'start_state', 'mode', 'optimal_total']) delete decision[key]
-    assert.deepEqual((await upload([decision], first.idToken)).body.result.acceptedEventIds, [decision.event_id])
-  })
-  await t.test('offline queued events from successive players retain their player IDs', async () => {
-    const older = game({ player_id: original.player_id, session_id: original.session_id, seq: 2 })
-    const next = game()
-    const response = await upload([older, next], first.idToken)
-    assert.deepEqual(response.body.result.acceptedEventIds, [older.event_id, next.event_id])
-    assert.equal((await db.doc(`events/${older.session_id}_2`).get()).get('event.player_id'), original.player_id)
-    assert.equal((await db.doc(`events/${next.session_id}_1`).get()).get('event.player_id'), next.player_id)
-  })
-  await t.test('duplicate IDs in one request reject the batch; formal data is not accepted by pilot API', async () => {
-    assert.equal((await upload([original, original], first.idToken)).status, 400)
-    const formal = game({ is_pilot: false, is_practice: false, mode: 'collect' })
-    assert.equal((await upload([formal], first.idToken)).body.result.rejected[0].code, 'invalid-event')
-    assert.equal((await upload(Array.from({ length: 101 }, () => game()), first.idToken)).status, 400)
-  })
-  await t.test('simultaneous first uploads resolve player ownership atomically', async () => {
-    const player = crypto.randomUUID()
-    const responses = await Promise.all([upload([game({ player_id: player })], first.idToken), upload([game({ player_id: player })], other.idToken)])
-    assert.equal(responses.filter(response => response.body.result.acceptedEventIds.length === 1).length, 1)
-    assert.equal(responses.filter(response => response.body.result.rejected[0]?.code === 'owner-mismatch').length, 1)
-  })
-  await t.test('web client cannot read, overwrite, delete, or create Firestore documents directly', async () => {
-    const url = `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${projectId}/databases/(default)/documents/events/${original.session_id}_1`
-    for (const method of ['GET', 'PATCH', 'DELETE']) {
-      const response = await fetch(url, { method, headers: { Authorization: `Bearer ${first.idToken}`, 'Content-Type': 'application/json' },
-        ...(method === 'PATCH' ? { body: JSON.stringify({ fields: {} }) } : {}) })
-      assert.equal(response.status, 403, `${method}: ${await response.text()}`)
-    }
-    const response = await fetch(url.replace(`/${original.session_id}_1`, '?documentId=forbidden'), {
-      method: 'POST', headers: { Authorization: `Bearer ${first.idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: {} }),
+const denied = promise => assert.rejects(promise, error => error.code === 'permission-denied')
+
+test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t => {
+  try {
+    const first = await client(), other = await client()
+    const original = game()
+    await t.test('unauthenticated writes are rejected by Firestore', async () => {
+      const guest = await client(false)
+      await denied(rawBatch(guest.db, guest.uid, game()).commit())
     })
-    assert.equal(response.status, 403)
-  })
-  await t.test('administrator JSONL export preserves raw events and refuses overwrite', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'hanoi-export-test-'))
-    const file = join(directory, 'pilot.jsonl')
-    try {
-      const child = spawnSync(process.execPath, ['scripts/export-events.mjs', '--out', file], { encoding: 'utf8', timeout: 30_000 })
-      assert.equal(child.status, 0, child.stderr)
-      const exported = (await readFile(file, 'utf8')).trim().split('\n').map(line => JSON.parse(line))
-      assert.deepEqual(exported.find(event => event.event_id === original.event_id), original)
-      assert.ok(exported.every(event => event.is_pilot === true && !('owner_uid' in event)))
-      const second = spawnSync(process.execPath, ['scripts/export-events.mjs', '--out', file], { encoding: 'utf8', timeout: 30_000 })
-      assert.notEqual(second.status, 0)
-      assert.match(second.stderr, /EEXIST/)
-    } finally {
-      await unlink(file)
-      await rmdir(directory)
-    }
-  })
-  await db.terminate()
+    await t.test('all ten actual event types pass server rules and preserve raw payloads', async () => {
+      const events = allTypes()
+      const response = await first.upload(first.uid, events)
+      assert.deepEqual(response.rejected, [], JSON.stringify(response.rejected.map(item => ({ ...item, type: events.find(event => event.event_id === item.eventId)?.type }))))
+      assert.deepEqual(response.acceptedEventIds, events.map(event => event.event_id))
+      for (const event of events) {
+        const snapshot = await admin.doc(`events/${documentId(event)}`).get()
+        assert.deepEqual(snapshot.get('event'), event)
+        assert.equal(snapshot.get('owner_uid'), first.uid)
+      }
+    })
+    await t.test('first write, lost acknowledgment, concurrent retry and reordered object keys', async () => {
+      assert.deepEqual((await first.upload(first.uid, [original])).acceptedEventIds, [original.event_id])
+      const before = (await admin.collection('events').count().get()).data().count
+      const reordered = Object.fromEntries(Object.entries(original).reverse())
+      const replies = await Promise.all([first.upload(first.uid, [original]), first.upload(first.uid, [reordered])])
+      assert.ok(replies.every(reply => reply.acceptedEventIds[0] === original.event_id))
+      assert.equal((await admin.collection('events').count().get()).data().count, before)
+    })
+    await t.test('valid 4/5-disk moves and illegal attempts stay within the Rules budget', async () => {
+      const template = allTypes()[2]
+      for (const n of [4,5]) {
+        const event = { ...template, event_id: crypto.randomUUID(), session_id: crypto.randomUUID(), player_id: crypto.randomUUID(),
+          disk: n, state_before: [...Array(n-1).fill(1),0].join(','), state_after: [...Array(n-1).fill(1),2].join(','),
+          dist_before: 2**(n-1), dist_after: 2**(n-1)-1 }
+        const reply = await first.upload(first.uid,[event])
+        assert.deepEqual(reply.acceptedEventIds,[event.event_id],JSON.stringify({ n, ...reply }))
+      }
+      const illegal = { ...template, event_id: crypto.randomUUID(), session_id: crypto.randomUUID(), disk: 2,
+        state_before: '2,0,0', state_after: '2,0,0', dist_before: 6, dist_after: 6, is_legal: false, is_optimal: false, move_idx: null }
+      assert.deepEqual((await first.upload(first.uid,[illegal])).acceptedEventIds,[illegal.event_id])
+    })
+    await t.test('same document with changed content is rejected; removing optional fields cannot hide changes', async () => {
+      await denied(rawBatch(first.db, first.uid, { ...original, t_mono_ms: 101 }).commit())
+      const event = { ...allTypes()[8], reason: 'player_requested' }
+      await first.upload(first.uid, [event])
+      const { reason, ...withoutReason } = event
+      assert.equal(reason, 'player_requested')
+      const reply = await first.upload(first.uid, [withoutReason])
+      assert.equal(reply.rejected[0].retryable, false)
+      assert.equal((await admin.doc(`events/${documentId(event)}`).get()).get('event.reason'), reason)
+    })
+    await t.test('another UID cannot claim an existing player, session or event', async () => {
+      for (const event of [game({ player_id: original.player_id }), game({ session_id: original.session_id }), original]) {
+        const reply = await other.upload(other.uid, [event])
+        assert.equal(reply.rejected[0].code, 'permission-denied')
+      }
+    })
+    await t.test('event UUID uniqueness, exact document IDs and atomic marker linkage are enforced', async () => {
+      await denied(rawBatch(first.db, first.uid, game({ event_id: original.event_id })).commit())
+      await denied(rawBatch(first.db, first.uid, game(), { marker: false }).commit())
+      await denied(rawBatch(first.db, first.uid, game(), { id: 'wrong-document-id' }).commit())
+      const batch = writeBatch(first.db)
+      batch.set(doc(first.db, 'eventIds', crypto.randomUUID()), { owner_uid: first.uid, document_id: documentId(original) })
+      await denied(batch.commit())
+    })
+    await t.test('direct SDK bypass cannot submit extra personal fields, formal data or invalid boards', async () => {
+      for (const event of [game({ email: 'forbidden@example.com' }), game({ is_pilot: false }), game({ mode: 'collect' }),
+        game({ seq: 0 }), game({ start_state: '2,2,2' }), game({ optimal_total: 8 }), game({ game_id: null })]) {
+        await denied(rawBatch(first.db, first.uid, event).commit())
+      }
+    })
+    await t.test('server rejects inconsistent moves, timings, probabilities, RNG and hint parameters', async () => {
+      const events = allTypes()
+      const move = events[2], decision = events[3], shown = events[5]
+      for (const event of [{ ...move, disk: 3 }, { ...move, state_after: '2,2,2' }, { ...move, active_operation_ms: 1000 },
+        { ...decision, arm: 'none' }, { ...decision, probs: { none: 0, review: 0, subgoal: 0, planning: 1 } },
+        { ...shown, params: { disk: 6, from: 0, to: 2 } }]) await denied(rawBatch(first.db, first.uid, event).commit())
+    })
+    await t.test('partial rejection keeps valid events and none decisions do not require hint_shown', async () => {
+      const valid = game(), invalid = game({ email: 'invalid@example.com' })
+      const response = await first.upload(first.uid, [invalid, valid])
+      assert.deepEqual(response.acceptedEventIds, [valid.event_id])
+      assert.equal(response.rejected[0].code, 'invalid-event')
+      const none = { ...allTypes()[3], trigger_reasons: ['periodic'], probs: { none: .25, review: .25, subgoal: .25, planning: .25 }, rng_draw: 0, arm: 'none' }
+      assert.deepEqual((await first.upload(first.uid, [none])).acceptedEventIds, [none.event_id])
+    })
+    await t.test('client cannot read any collection, delete, or change stored metadata', async () => {
+      for (const path of [`events/${documentId(original)}`, `players/${original.player_id}`, `sessions/${original.session_id}`, `eventIds/${original.event_id}`]) {
+        await denied(getDoc(doc(first.db, path)))
+        await denied(deleteDoc(doc(first.db, path)))
+      }
+      await denied(getDocs(collection(first.db, 'events')))
+      const batch = writeBatch(first.db)
+      batch.set(doc(first.db, 'events', documentId(original)), { owner_uid: other.uid }, { merge: true })
+      await denied(batch.commit())
+    })
+    await t.test('concurrent first claims bind a player to exactly one UID', async () => {
+      const player = crypto.randomUUID()
+      const replies = await Promise.all([first.upload(first.uid, [game({ player_id: player })]), other.upload(other.uid, [game({ player_id: player })])])
+      assert.equal(replies.filter(reply => reply.acceptedEventIds.length === 1).length, 1)
+      assert.equal(replies.filter(reply => reply.rejected[0]?.code === 'permission-denied').length, 1)
+    })
+    await t.test('offline writes are not acknowledged locally; reconnect retries settle without duplication', async () => {
+      const offline = await client(true, 250)
+      const event = game()
+      await disableNetwork(offline.db)
+      const reply = await offline.upload(offline.uid, [event])
+      assert.deepEqual(reply.acceptedEventIds, [])
+      assert.equal(reply.rejected[0].retryable, true)
+      assert.equal((await admin.doc(`events/${documentId(event)}`).get()).exists, false)
+      await enableNetwork(offline.db)
+      const response = await createFirestoreUploader(offline.db)(offline.uid, [event])
+      assert.deepEqual(response.acceptedEventIds, [event.event_id])
+      assert.equal((await admin.collection('events').where('event.event_id', '==', event.event_id).get()).size, 1)
+    })
+    await t.test('two offline participants keep their original player IDs and sessions', async () => {
+      const older = game({ player_id: original.player_id, session_id: original.session_id, seq: 2 })
+      const next = game()
+      assert.deepEqual((await first.upload(first.uid, [older, next])).acceptedEventIds, [older.event_id,next.event_id])
+      assert.equal((await admin.doc(`events/${documentId(older)}`).get()).get('event.player_id'), original.player_id)
+    })
+    await t.test('legacy server metadata survives exact retries', async () => {
+      const event = game()
+      await admin.doc(`players/${event.player_id}`).set({ owner_uid: first.uid, created_at: new Date() })
+      await admin.doc(`sessions/${event.session_id}`).set({ owner_uid: first.uid, player_id: event.player_id, created_at: new Date() })
+      const ref = admin.doc(`events/${documentId(event)}`)
+      await ref.set({ event, owner_uid: first.uid, payload_hash: 'legacy-hash', received_at: new Date() })
+      await admin.doc(`eventIds/${event.event_id}`).set({ owner_uid: first.uid, document_id: documentId(event) })
+      const before = (await ref.get()).data()
+      assert.deepEqual((await first.upload(first.uid, [event])).acceptedEventIds, [event.event_id])
+      assert.deepEqual((await ref.get()).data(), before)
+    })
+    await t.test('administrator export works without client reads or Functions', async () => {
+      const directory = await mkdtemp(join(tmpdir(), 'hanoi-spark-export-'))
+      const file = join(directory, 'pilot.jsonl')
+      try {
+        const child = spawnSync(process.execPath, ['scripts/export-events.mjs', '--project', projectId, '--out', file], { encoding: 'utf8', timeout: 30000 })
+        assert.equal(child.status, 0, child.stderr)
+        const events = (await readFile(file,'utf8')).trim().split('\n').map(line => JSON.parse(line))
+        assert.deepEqual(events.find(event => event.event_id === original.event_id), original)
+      } finally { await unlink(file); await rmdir(directory) }
+    })
+  } finally {
+    for (const { db, app } of clients) { await terminate(db); await deleteApp(app) }
+    await admin.terminate()
+  }
 })

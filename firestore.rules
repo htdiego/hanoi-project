@@ -1,8 +1,168 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function uuid(v) {
+      // matches() itself rejects non-strings; avoid repeating its type check.
+      return v.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+    }
+    function number(v) { return (v is int || v is float) && v >= 0 && v <= 1000000000000; }
+    function count(v) { return v is int && v >= 0 && v <= 1000000; }
+    function positive(v) { return count(v) && v > 0; }
+    function text(v, limit) { return v is string && v.size() > 0 && v.size() <= limit; }
+    function peg(v) { return v is int && v >= 0 && v <= 2; }
+    function dist(v) { return v is int && v >= 0 && v <= 31; }
+    function board(v) { return v is string && v.matches('^[012](,[012]){2,4}$'); }
+    function near(a, b) { return a >= b - 0.0000000001 && a <= b + 0.0000000001; }
+    function fields(e, required, optional) {
+      let common = ['event_id','player_id','session_id','game_id','seq','t_client','t_mono_ms','app_version','config_hash','is_pilot','is_practice','type'];
+      let all = common.concat(required);
+      return e.keys().hasAll(all) && e.keys().hasOnly(all.concat(optional));
+    }
+    function probabilities(p, requested) {
+      return p is map && p.keys().hasAll(['none','review','subgoal','planning']) &&
+        p.keys().hasOnly(['none','review','subgoal','planning']) &&
+        (requested ? (p.none == 0 && near(p.review, 0.3333333333333333) && near(p.subgoal, 0.3333333333333333) && near(p.planning, 0.3333333333333333)) :
+          (p.none == 0.25 && p.review == 0.25 && p.subgoal == 0.25 && p.planning == 0.25));
+    }
+    function snapshot(c) {
+      // Freeze the reviewed pilot configuration and stay below the Rules
+      // expression budget. Parameter changes require a matching Rules release.
+      return c == {
+        'mode':'prototype', 'game_time_limit_s':600, 'min_moves_before_first':2,
+        'cooldown_moves':5, 'cooldown_seconds':15, 'max_requests_per_game':3,
+        'hint_display_s':6, 'outcome_window_moves':5, 'pause_threshold_s':10,
+        'no_progress_k':4, 'periodic_every':8, 'max_dp_per_game':8,
+        'arm_probs':{'none':0.25,'review':0.25,'subgoal':0.25,'planning':0.25},
+        'hint_policy':'random-auto-and-request-demo-v1',
+        'requested_arm_probs':{'none':0,'review':0.3333333333333333,'subgoal':0.3333333333333333,'planning':0.3333333333333333}
+      };
+    }
+    function sessionStart(e) {
+      return fields(e,['mode','config','identity_source','identity_persistent'],['consent','device_type','input_type']) &&
+        e.game_id == null && e.mode == 'prototype' && snapshot(e.config) && e.identity_source == 'local_anonymous' && e.identity_persistent is bool &&
+        (!('consent' in e) || e.consent is bool) && (!('device_type' in e) || e.device_type in ['phone','tablet','desktop']) &&
+        (!('input_type' in e) || e.input_type in ['touch','mouse']);
+    }
+    function gameStart(e) {
+      return fields(e,['n_disks','attempt_no','start_state','mode','optimal_total'],['game_order_index']) &&
+        e.n_disks in [3,4,5] && positive(e.attempt_no) && e.mode == 'prototype' &&
+        (!('game_order_index' in e) || positive(e.game_order_index)) &&
+        (e.n_disks == 3 ? (e.start_state == '0,0,0' && e.optimal_total == 7) :
+          e.n_disks == 4 ? (e.start_state == '0,0,0,0' && e.optimal_total == 15) : (e.start_state == '0,0,0,0,0' && e.optimal_total == 31));
+    }
+    function moveState(e) {
+      let b = e.state_before.split(',');
+      let a = e.state_after.split(',');
+      let from = string(e.from_peg);
+      let to = string(e.to_peg);
+      let disk = e.disk;
+      let spare = string(3-e.from_peg-e.to_peg);
+      let legal = disk <= b.size() && from != to && b[disk-1] == from &&
+        (disk<=1 || b[0] == spare) && (disk<=2 || b[1] == spare) &&
+        (disk<=3 || b[2] == spare) && (disk<=4 || b[3] == spare);
+      let expected = e.is_legal ? [disk==1 ? to : b[0],disk==2 ? to : b[1],disk==3 ? to : b[2]]
+        .concat(b.size()>3 ? [disk==4 ? to : b[3]] : []).concat(b.size()>4 ? [disk==5 ? to : b[4]] : []) : b;
+      return e.is_legal == legal && a == expected;
+    }
+    function moveEvent(e) {
+      return fields(e,['disk','from_peg','to_peg','is_legal','move_idx','state_before','state_after','dist_before','dist_after','is_optimal','is_reverse','visit_count_after','hint_visible','t_pick_ms','t_drop_ms','pause_before_ms','hidden_ms_in_pause','operation_duration_ms','active_operation_ms','hidden_ms_in_operation'],[]) &&
+        e.disk is int && e.disk >= 1 && e.disk <= 5 && peg(e.from_peg) && peg(e.to_peg) && e.is_legal is bool &&
+        (e.is_legal ? positive(e.move_idx) : e.move_idx == null) && board(e.state_before) && board(e.state_after) &&
+        dist(e.dist_before) && dist(e.dist_after) && e.is_optimal == (e.is_legal && e.dist_after == e.dist_before-1) &&
+        (e.is_legal || e.dist_before == e.dist_after) && e.is_reverse is bool && count(e.visit_count_after) && e.hint_visible is bool &&
+        number(e.t_pick_ms) && number(e.t_drop_ms) && number(e.pause_before_ms) && number(e.hidden_ms_in_pause) &&
+        number(e.operation_duration_ms) && number(e.active_operation_ms) && number(e.hidden_ms_in_operation) &&
+        e.t_drop_ms >= e.t_pick_ms && e.t_mono_ms >= e.t_drop_ms &&
+        e.operation_duration_ms >= e.t_drop_ms-e.t_pick_ms-1 && e.operation_duration_ms <= e.t_drop_ms-e.t_pick_ms+1 &&
+        e.active_operation_ms+e.hidden_ms_in_operation >= e.operation_duration_ms-1 &&
+        e.active_operation_ms+e.hidden_ms_in_operation <= e.operation_duration_ms+1 && moveState(e);
+    }
+    function decision(e) {
+      let requested = e.trigger_reasons == ['requested'];
+      return fields(e,['dp_id','move_idx','trigger_reasons','state','dist','pause_ms','moves_since_progress','probs','arm','rng_draw','is_demo'],[]) &&
+        uuid(e.dp_id) && count(e.move_idx) && e.trigger_reasons is list && e.trigger_reasons.size() >= 1 && e.trigger_reasons.size() <= 3 &&
+        e.trigger_reasons.toSet().size() == e.trigger_reasons.size() &&
+        (requested || e.trigger_reasons.hasOnly(['long_pause','no_progress','periodic'])) &&
+        board(e.state) && dist(e.dist) && number(e.pause_ms) && count(e.moves_since_progress) &&
+        probabilities(e.probs,requested) && number(e.rng_draw) && e.rng_draw < 1 && e.is_demo == true &&
+        e.arm == (requested ? (e.rng_draw < 0.3333333333333333 ? 'review' : e.rng_draw < 0.6666666666666666 ? 'subgoal' : 'planning') :
+          e.rng_draw < 0.25 ? 'none' : e.rng_draw < 0.5 ? 'review' : e.rng_draw < 0.75 ? 'subgoal' : 'planning');
+    }
+    function params(p) {
+      return p == null || (p is map && p.keys().hasAll(['disk','from','to']) && p.keys().hasOnly(['disk','from','to']) &&
+        p.disk is int && p.disk>=1 && p.disk<=5 && peg(p.from) && peg(p.to));
+    }
+    function hint(e) {
+      return uuid(e.dp_id) && e.is_demo == true &&
+        (e.type == 'hint_requested' ? fields(e,['dp_id','is_demo'],[]) :
+          e.type == 'hint_shown' ? (fields(e,['dp_id','is_demo','arm','text_id','text_rendered','params'],[]) &&
+            e.arm in ['review','subgoal','planning'] && text(e.text_id,128) && text(e.text_rendered,2000) && params(e.params)) :
+          (fields(e,['dp_id','is_demo','by'],[]) && e.by in ['timeout','move','restart','game_end']));
+    }
+    function end(e) {
+      return fields(e,['outcome','n_legal_moves','n_illegal_attempts','n_requests','active_duration_ms'],['reason']) &&
+        e.outcome in ['solved','abandoned','timeout'] && count(e.n_legal_moves) && count(e.n_illegal_attempts) && count(e.n_requests) &&
+        number(e.active_duration_ms) && (!('reason' in e) || e.reason in ['restart','player_requested']);
+    }
+    function validEvent(e) {
+      return e is map && uuid(e.event_id) && uuid(e.player_id) && uuid(e.session_id) && positive(e.seq) &&
+        e.t_client.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z$') &&
+        number(e.t_mono_ms) && text(e.app_version,64) && text(e.config_hash,128) && e.is_pilot == true && e.is_practice == true &&
+        (e.type in ['session_start','session_end'] ? e.game_id == null : uuid(e.game_id)) &&
+        (e.type == 'session_start' ? sessionStart(e) :
+          e.type == 'session_end' ? (fields(e,['reason'],[]) && e.reason == 'player_changed') :
+          e.type == 'game_start' ? gameStart(e) :
+          e.type == 'move' ? moveEvent(e) :
+          e.type == 'decision_point' ? decision(e) :
+          e.type in ['hint_requested','hint_shown','hint_dismissed'] ? hint(e) :
+          e.type == 'visibility' ? (fields(e,['state'],[]) && e.state in ['hidden','visible']) :
+          e.type == 'game_end' && end(e));
+    }
+    function ownsAfter(playerId, sessionId) {
+      let player = getAfter(/databases/$(database)/documents/players/$(playerId)).data;
+      let session = getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data;
+      return player.owner_uid == request.auth.uid && session.owner_uid == request.auth.uid && session.player_id == playerId;
+    }
+    function markerAfter(eventId, eventDocId) {
+      let marker = getAfter(/databases/$(database)/documents/eventIds/$(eventId)).data;
+      return marker.owner_uid == request.auth.uid && marker.document_id == eventDocId;
+    }
+    function eventAfter(eventDocId, eventId) {
+      let data = getAfter(/databases/$(database)/documents/events/$(eventDocId)).data;
+      return data.owner_uid == request.auth.uid && data.event.event_id == eventId;
+    }
+
+    match /players/{playerId} {
+      allow create: if signedIn() && uuid(playerId) && request.resource.data.keys().hasOnly(['owner_uid']) && request.resource.data.owner_uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner_uid == request.auth.uid && request.resource.data == resource.data;
+    }
+    match /sessions/{sessionId} {
+      allow create: if signedIn() && uuid(sessionId) && request.resource.data.keys().hasAll(['owner_uid','player_id']) &&
+        request.resource.data.keys().hasOnly(['owner_uid','player_id']) && request.resource.data.owner_uid == request.auth.uid &&
+        uuid(request.resource.data.player_id) && getAfter(/databases/$(database)/documents/players/$(request.resource.data.player_id)).data.owner_uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner_uid == request.auth.uid && request.resource.data == resource.data;
+    }
+    match /events/{eventDocId} {
+      allow create: if signedIn() && request.resource.data.keys().hasAll(['event','owner_uid']) && request.resource.data.keys().hasOnly(['event','owner_uid']) &&
+        request.resource.data.owner_uid == request.auth.uid && validEvent(request.resource.data.event) &&
+        eventDocId == request.resource.data.event.session_id + '_' + string(request.resource.data.event.seq) &&
+        ownsAfter(request.resource.data.event.player_id,request.resource.data.event.session_id) &&
+        markerAfter(request.resource.data.event.event_id,eventDocId);
+      // A retry may perform an update operation only when every stored value is unchanged.
+      allow update: if signedIn() && resource.data.owner_uid == request.auth.uid && request.resource.data == resource.data;
+    }
+    match /eventIds/{eventId} {
+      allow create: if signedIn() && uuid(eventId) && request.resource.data.keys().hasAll(['owner_uid','document_id']) &&
+        request.resource.data.keys().hasOnly(['owner_uid','document_id']) && request.resource.data.owner_uid == request.auth.uid &&
+        request.resource.data.document_id is string && request.resource.data.document_id.size() <= 44 &&
+        eventAfter(request.resource.data.document_id,eventId);
+      allow update: if signedIn() && resource.data.owner_uid == request.auth.uid && request.resource.data == resource.data;
+    }
     match /{document=**} {
-      allow read, write: if false;
+      allow read, delete: if false;
     }
   }
 }

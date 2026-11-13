@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { documentId, eventHash, eventSchema } from '../src/events.ts'
+import { documentId, eventSchema } from '../src/eventSchema.ts'
 
 const base = () => ({
   event_id: crypto.randomUUID(), player_id: crypto.randomUUID(), session_id: crypto.randomUUID(), game_id: crypto.randomUUID(),
@@ -15,8 +15,6 @@ test('only supported pilot events and whitelisted fields are accepted', () => {
     { ...event, player_id: '../other' }, { ...event, start_state: '2,2,2' }, { ...event, optimal_total: 8 }]) {
     assert.equal(eventSchema.safeParse(bad).success, false)
   }
-  assert.equal(eventHash(parsed), eventHash(Object.fromEntries(Object.entries(parsed).reverse()) as typeof parsed))
-  assert.notEqual(eventHash(parsed), eventHash({ ...parsed, seq: 2 }))
 })
 test('decision probabilities, requested exceptions, and random draw must agree', () => {
   const event = { ...base(), type: 'decision_point', dp_id: crypto.randomUUID(), move_idx: 2, trigger_reasons: ['long_pause'],

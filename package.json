@@ -5,18 +5,15 @@
   "type": "module",
   "engines": { "node": ">=24.12.0" },
   "overrides": { "@grpc/grpc-js": "^1.14.7" },
-  "workspaces": [
-    "functions"
-  ],
   "scripts": {
     "dev": "vite",
     "dev:cloud": "vite --mode cloud",
     "build": "tsc -b && vite build",
     "build:cloud": "tsc -b && vite build --mode cloud",
-    "build:functions": "npm run build --workspace functions",
-    "emulators": "npm run build:functions && node scripts/firebase.mjs emulators:start --project demo-hanoi-collect --only auth,firestore,functions --import .firebase/emulator-data --export-on-exit .firebase/emulator-data",
-    "test": "node --test *.test.ts tests/*.test.ts functions/test/*.test.ts",
-    "test:emulator": "npm run build:functions && node scripts/firebase.mjs emulators:exec --project demo-hanoi-collect --only auth,firestore,functions \"node --test tests/emulator.integration.mjs\"",
+    "emulators": "node scripts/firebase.mjs emulators:start --project demo-hanoi-collect --only auth,firestore --import .firebase/emulator-data --export-on-exit .firebase/emulator-data",
+    "test": "node --test *.test.ts tests/*.test.ts",
+    "test:emulator": "node scripts/firebase.mjs emulators:exec --config firebase.test.json --project demo-hanoi-spark-tests --only auth,firestore \"node --test tests/emulator.integration.mjs\"",
+    "deploy:spark": "node scripts/firebase.mjs deploy --project hanoi-collect --only hosting,firestore:rules,firestore:indexes",
     "export:events": "node scripts/export-events.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -25,7 +22,8 @@
     "firebase": "^13.3.0",
     "idb": "^8.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -37,6 +35,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "fake-indexeddb": "^6.2.8",
+    "firebase-admin": "^14.5.1",
     "firebase-tools": "^15.36.0",
     "globals": "^17.13.0",
     "typescript": "~6.0.3",

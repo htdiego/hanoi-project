@@ -29,6 +29,9 @@ test('queue survives reopen, preserves original IDs, and only confirms explicitl
   assert.equal((await queue.all()).length, 4) // Confirmation never deletes the original archive.
   await assert.rejects(queue.bindOwner('different-device'), /owner-changed/)
   assert.ok((await queue.all()).every(item => item.ownerUid === 'device-a'))
+  await queue.retryRejected()
+  assert.deepEqual(await queue.counts(), { sent: 1, rejected: 0, pending: 3 })
+  assert.ok((await queue.pending()).every(item => item.ownerUid === 'device-a'))
   queue.close()
 })
 test('switching participants offline keeps both players and assigns the same uploader UID', async () => {

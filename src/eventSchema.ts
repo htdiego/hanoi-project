@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+
 import { z } from 'zod'
 
 const uuid = z.uuid()
@@ -98,18 +98,6 @@ export type UploadResult = {
   rejected: { eventId: string; retryable: boolean; code: string }[]
 }
 
-// Object order does not change the identity of a retry; array order does.
-export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
-  if (value !== null && typeof value === 'object') {
-    const record = value as Record<string, unknown>
-    return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`
-  }
-  return JSON.stringify(value)
-}
-export function eventHash(event: EventRecord) {
-  return createHash('sha256').update(canonicalJson(event)).digest('hex')
-}
-export function documentId(event: Pick<EventRecord, 'session_id' | 'seq'>) {
-  return `${event.session_id}_${event.seq}`
+export function documentId(event: { session_id: string; seq: number }) {
+  return event.session_id + '_' + event.seq
 }

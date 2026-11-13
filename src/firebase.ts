@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app'
 import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously } from 'firebase/auth'
-import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
-import type { ClientEvent, UploadResult } from './eventQueue.ts'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
+import { createFirestoreUploader } from './firestoreUpload'
+import type { ClientEvent } from './eventQueue.ts'
 
 const target = import.meta.env.VITE_FIREBASE_TARGET ?? 'emulator'
 if (target !== 'emulator' && target !== 'cloud') throw new Error('VITE_FIREBASE_TARGET 必須為 emulator 或 cloud')
@@ -22,14 +23,14 @@ const app = initializeApp(target === 'emulator' ? {
   projectId, apiKey: 'demo-api-key', appId: 'demo-hanoi-web',
 } : cloudConfig, `hanoi-${target}`)
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
-const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_REGION ?? 'asia-east1')
+const db = getFirestore(app)
 if (target === 'emulator') {
   const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST ?? '127.0.0.1'
   connectAuthEmulator(auth, `http://${host}:${import.meta.env.VITE_FIREBASE_AUTH_PORT ?? 9099}`)
-  connectFunctionsEmulator(functions, host, Number(import.meta.env.VITE_FIREBASE_FUNCTIONS_PORT ?? 5001))
+  connectFirestoreEmulator(db, host, Number(import.meta.env.VITE_FIREBASE_FIRESTORE_PORT ?? 8080))
 }
 export const queueName = `hanoi-events-v2-${target}-${projectId}`
-const upload = httpsCallable<{ events: ClientEvent[] }, UploadResult>(functions, 'uploadEvents', { timeout: 65_000 })
+const upload = createFirestoreUploader(db)
 let signingIn: Promise<string> | null = null
 export function ensureAnonymousUser(): Promise<string> {
   if (!signingIn) {
@@ -43,5 +44,5 @@ export function ensureAnonymousUser(): Promise<string> {
   return signingIn
 }
 export async function uploadEvents(events: ClientEvent[]): Promise<unknown> {
-  return (await upload({ events })).data
+  return upload(await ensureAnonymousUser(), events)
 }

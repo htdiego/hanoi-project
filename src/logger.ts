@@ -2,6 +2,7 @@ import { browserIdentity, newBrowserIdentity } from './identity'
 import { APP_VERSION, config, CONFIG_HASH } from './config'
 import { EventQueue, type ClientEvent } from './eventQueue.ts'
 import { ensureAnonymousUser, firebaseTarget, queueName, uploadEvents } from './firebase'
+import { MAX_UPLOAD_EVENTS } from './firestoreUpload'
 
 const LEGACY_KEY = 'hanoi-pilot-events-v1'
 let events: Record<string, unknown>[] = []
@@ -83,7 +84,7 @@ export async function flushEvents() {
     await activeQueue.bindOwner(uid)
     const send = async () => {
       while (true) {
-        const pending = await activeQueue.pending()
+        const pending = await activeQueue.pending(MAX_UPLOAD_EVENTS)
         if (!pending.length) break
         if (pending.some(item => item.ownerUid !== uid)) throw new Error('owner-changed')
         const response = await uploadEvents(pending.map(item => item.event))
@@ -102,12 +103,22 @@ export async function flushEvents() {
   } catch (error) {
     uploadError = error instanceof Error && error.message === 'owner-changed'
       ? '登入身分已變更，舊資料保留在本機，請匯出交由管理者處理。'
-      : '目前無法完成傳送，紀錄會保留並自動重試。請確認後端已啟動。'
+      : firebaseTarget === 'emulator'
+        ? '目前無法完成傳送，紀錄會保留並自動重試。請確認 Auth 與 Firestore 模擬器已啟動。'
+        : '目前無法完成傳送，紀錄會保留並自動重試。請檢查網路、Firestore 規則與用量。'
     scheduleRetry()
   } finally {
     busy = false
     notify()
   }
+}
+
+export async function retryRejectedEvents() {
+  if (!queue || busy) return
+  await queue.retryRejected()
+  totals = await queue.counts()
+  notify()
+  retryUpload()
 }
 
 export function logEvent(type: string, data: Record<string, unknown> = {}) {

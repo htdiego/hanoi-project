@@ -18,7 +18,8 @@ if (!cloud) {
 } else if (process.env.FIRESTORE_EMULATOR_HOST) {
   throw new Error('雲端匯出前請移除 FIRESTORE_EMULATOR_HOST，避免混用環境。')
 }
-const projectId = cloud ? 'hanoi-collect' : 'demo-hanoi-collect'
+const projectId = args.includes('--project') ? value('--project') : cloud ? 'hanoi-collect' : 'demo-hanoi-collect'
+if (!cloud && !projectId.startsWith('demo-')) throw new Error('本機匯出只接受 demo- 專案。')
 const output = resolve(args.includes('--out') ? value('--out') : `exports/${projectId}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`)
 const filter = args.includes('--kind') ? value('--kind') : 'pilot'
 if (!['pilot', 'formal', 'all'].includes(filter)) throw new Error('--kind 必須為 pilot、formal 或 all')

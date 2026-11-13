@@ -49,6 +49,13 @@ export class EventQueue {
     await tx.done
   }
   async all() { return this.db.getAll('events') }
+  async retryRejected() {
+    const tx = this.db.transaction('events', 'readwrite')
+    for (const item of await tx.store.index('state').getAll('rejected')) {
+      await tx.store.put({ eventId: item.eventId, event: item.event, ownerUid: item.ownerUid, state: 'pending' })
+    }
+    await tx.done
+  }
   async pending(limit = 100) {
     return this.db.getAllFromIndex('events', 'state', 'pending', limit)
   }
