@@ -62,3 +62,5 @@ npm run test:emulator
 ```
 
 整合測試只用獨立 demo-hanoi-spark-tests 的 9199/8180 埠，不會清除一般試玩資料。規格對照與已知差異見 [requirements.md](docs/requirements.md)，資料結構見 [backend-handoff.md](docs/backend-handoff.md)。
+
+已成功部署與雲端驗收，見 [部署紀錄](docs/deployment.md)。
