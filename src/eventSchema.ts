@@ -8,32 +8,36 @@ const peg = z.int().min(0).max(2)
 const state = z.string().regex(/^[012](,[012]){2,4}$/)
 const dist = z.int().min(0).max(31)
 const probs = z.object({ none: z.number(), review: z.number(), subgoal: z.number(), planning: z.number() }).strict()
-const moveParams = z.object({ disk: z.int().min(1).max(5), from: peg, to: peg }).strict().nullable()
+const moveParams = z.union([z.object({ disk: z.int().min(1).max(5), from: peg, to: peg }).strict(), z.object({ k: z.int().min(1).max(4), peg }).strict()]).nullable()
 const base = z.object({
   event_id: uuid, player_id: uuid, session_id: uuid, game_id: uuid.nullable(),
   seq: z.int().positive().max(1_000_000),
   t_client: z.iso.datetime(), t_mono_ms: ms,
   app_version: z.string().min(1).max(64), config_hash: z.string().min(1).max(128),
   // This release accepts pilot/practice data only. Formal collection needs its own reviewed schema.
-  is_pilot: z.literal(true), is_practice: z.literal(true),
+  is_pilot: z.literal(true), is_practice: z.boolean(),
 })
-const configSnapshot = z.object({
+const legacyConfigSnapshot = z.object({
   mode: z.literal('prototype'), game_time_limit_s: count, min_moves_before_first: count,
   cooldown_moves: count, cooldown_seconds: count, max_requests_per_game: count,
   hint_display_s: count, outcome_window_moves: count, pause_threshold_s: count,
   no_progress_k: count, periodic_every: count, max_dp_per_game: count,
   arm_probs: probs, hint_policy: z.string().max(128), requested_arm_probs: probs,
 }).strict()
+const configSnapshot = z.union([legacyConfigSnapshot, legacyConfigSnapshot.extend({
+  mode: z.literal('collect'), n_disks_per_game: z.array(z.int().min(3).max(5)).min(2).max(3),
+  order_mode: z.literal('fixed'), label_penalty_a: z.number().nonnegative(), label_penalty_b: z.number().nonnegative(),
+}).strict()])
 
 export const eventSchema = z.discriminatedUnion('type', [
-  base.extend({ type: z.literal('session_start'), game_id: z.null(), mode: z.literal('prototype'),
+  base.extend({ type: z.literal('session_start'), game_id: z.null(), mode: z.enum(['prototype', 'collect']),
     config: configSnapshot, identity_source: z.literal('local_anonymous'), identity_persistent: z.boolean(),
-    consent: z.boolean().optional(), device_type: z.enum(['phone', 'tablet', 'desktop']).optional(),
+    consent: z.boolean().optional(), consent_version: z.string().min(1).max(128).optional(), device_type: z.enum(['phone', 'tablet', 'desktop']).optional(),
     input_type: z.enum(['touch', 'mouse']).optional(),
   }).strict(),
   base.extend({ type: z.literal('game_start'), game_id: uuid, n_disks: z.int().min(3).max(5),
     attempt_no: z.int().positive(), game_order_index: z.int().positive().optional(),
-    start_state: state, mode: z.literal('prototype'), optimal_total: dist,
+    start_state: state, mode: z.enum(['prototype', 'collect']), optimal_total: dist,
   }).strict(),
   base.extend({ type: z.literal('move'), game_id: uuid, disk: z.int().min(1).max(5), from_peg: peg, to_peg: peg,
     is_legal: z.boolean(), move_idx: z.int().positive().nullable(), state_before: state, state_after: state,
@@ -45,24 +49,27 @@ export const eventSchema = z.discriminatedUnion('type', [
   base.extend({ type: z.literal('decision_point'), game_id: uuid, dp_id: uuid, move_idx: count,
     trigger_reasons: z.array(z.enum(['long_pause', 'no_progress', 'periodic', 'requested'])).min(1).max(3),
     state, dist, pause_ms: ms, moves_since_progress: count, probs,
-    arm: z.enum(['none', 'review', 'subgoal', 'planning']), rng_draw: z.number().min(0).lt(1), is_demo: z.literal(true),
+    arm: z.enum(['none', 'review', 'subgoal', 'planning']), rng_draw: z.number().min(0).lt(1), is_demo: z.literal(true).optional(),
   }).strict(),
-  base.extend({ type: z.literal('hint_requested'), game_id: uuid, dp_id: uuid, is_demo: z.literal(true) }).strict(),
+  base.extend({ type: z.literal('hint_requested'), game_id: uuid, dp_id: uuid, is_demo: z.literal(true).optional() }).strict(),
   base.extend({ type: z.literal('hint_shown'), game_id: uuid, dp_id: uuid,
     arm: z.enum(['review', 'subgoal', 'planning']), text_id: z.string().min(1).max(128),
-    text_rendered: z.string().min(1).max(2000), params: moveParams, is_demo: z.literal(true),
+    text_rendered: z.string().min(1).max(2000), params: moveParams, is_demo: z.literal(true).optional(),
   }).strict(),
   base.extend({ type: z.literal('hint_dismissed'), game_id: uuid, dp_id: uuid,
-    by: z.enum(['timeout', 'move', 'restart', 'game_end']), is_demo: z.literal(true),
+    by: z.enum(['timeout', 'move', 'restart', 'game_end']), is_demo: z.literal(true).optional(),
   }).strict(),
   base.extend({ type: z.literal('visibility'), game_id: uuid, state: z.enum(['hidden', 'visible']) }).strict(),
   base.extend({ type: z.literal('game_end'), game_id: uuid, outcome: z.enum(['solved', 'abandoned', 'timeout']),
     n_legal_moves: count, n_illegal_attempts: count, n_requests: count, active_duration_ms: ms,
-    reason: z.enum(['restart', 'player_requested']).optional(),
+    reason: z.enum(['restart', 'player_requested', 'page_interrupted']).optional(), duration_is_estimated: z.literal(true).optional(),
   }).strict(),
-  base.extend({ type: z.literal('session_end'), game_id: z.null(), reason: z.literal('player_changed') }).strict(),
+  base.extend({ type: z.literal('session_end'), game_id: z.null(), reason: z.enum(['player_changed', 'completed', 'page_interrupted']) }).strict(),
 ]).superRefine((event, ctx) => {
   const invalid = (message: string) => ctx.addIssue({ code: 'custom', message })
+  if (event.type === 'session_start' && event.mode === 'collect' &&
+    (event.consent !== true || !event.consent_version || !event.device_type || !event.input_type || event.is_practice || event.config.mode !== 'collect')) invalid('Collect session requires consent and metadata')
+  if (event.type === 'game_start' && event.mode === 'collect' && (!event.game_order_index || event.is_practice)) invalid('Collect game requires order')
   if (event.type === 'game_start' && (event.start_state !== Array(event.n_disks).fill(0).join(',') || event.optimal_total !== 2 ** event.n_disks - 1)) invalid('Invalid initial board')
   if (event.type === 'move') {
     const before = event.state_before.split(',').map(Number)

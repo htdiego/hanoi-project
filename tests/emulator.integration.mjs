@@ -20,7 +20,7 @@ if (process.env.GCLOUD_PROJECT !== projectId || !process.env.FIRESTORE_EMULATOR_
 const admin = getAdminFirestore(initializeAdminApp({ projectId }))
 const clients = []
 setLogLevel('silent') // Expected permission-denied tests should not flood the console.
-async function client(login = true, timeout = 15000, onWrite) {
+async function client(login = true, timeout = 15000) {
   const app = initializeApp({ projectId, apiKey: 'demo-api-key', appId: 'demo-test' }, crypto.randomUUID())
   const auth = initializeAuth(app, { persistence: inMemoryPersistence })
   connectAuthEmulator(auth, `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`, { disableWarnings: true })
@@ -29,7 +29,7 @@ async function client(login = true, timeout = 15000, onWrite) {
   connectFirestoreEmulator(db, host, Number(port))
   clients.push({ app, db })
   const uid = login ? (await signInAnonymously(auth)).user.uid : 'not-signed-in'
-  return { db, uid, upload: createFirestoreUploader(db, timeout, onWrite) }
+  return { db, uid, upload: createFirestoreUploader(db, timeout) }
 }
 function rawBatch(db, uid, event, { marker = true, register = true, id = documentId(event) } = {}) {
   const batch = writeBatch(db)
@@ -62,6 +62,17 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
         assert.equal(snapshot.get('owner_uid'), first.uid)
       }
     })
+    await t.test('collect consent, stack subgoals and recovered closes pass while missing consent/order fail', async () => {
+      const events = allTypes()
+      const stack = { ...events[5], arm: 'subgoal', params: { k: 2, peg: 1 }, event_id: crypto.randomUUID(), seq: 20 }
+      const close = { ...events[8], reason: 'page_interrupted', duration_is_estimated: true, event_id: crypto.randomUUID(), seq: 21 }
+      const end = { ...events[9], reason: 'completed', event_id: crypto.randomUUID(), seq: 22 }
+      const response = await first.upload(first.uid, [events[0], stack, close, end])
+      assert.deepEqual(response.rejected, [])
+      for (const event of [{ ...events[0], consent: false }, { ...events[1], game_order_index: 0 }]) {
+        await denied(rawBatch(first.db, first.uid, event).commit())
+      }
+    })
     await t.test('first write, lost acknowledgment, concurrent retry and reordered object keys', async () => {
       assert.deepEqual((await first.upload(first.uid, [original])).acceptedEventIds, [original.event_id])
       const before = (await admin.collection('events').count().get()).data().count
@@ -69,20 +80,6 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
       const replies = await Promise.all([first.upload(first.uid, [original]), first.upload(first.uid, [reordered])])
       assert.ok(replies.every(reply => reply.acceptedEventIds[0] === original.event_id))
       assert.equal((await admin.collection('events').count().get()).data().count, before)
-    })
-    await t.test('usage observes successful document writes including no-op retries without creating measurement documents', async () => {
-      const observations = []
-      const measured = await client(true, 15000, observation => observations.push(observation))
-      const event = game()
-      await measured.upload(measured.uid,[event])
-      await measured.upload(measured.uid,[event])
-      const confirmed = observations.filter(item => item.outcome === 'confirmed')
-      assert.equal(confirmed.reduce((sum,item) => sum+item.documentWrites,0),6)
-      assert.deepEqual(confirmed.map(item => [item.phase,item.documentWrites]),[['registration',2],['event',2],['event',2]])
-      const before = (await admin.collection('events').count().get()).data().count
-      const brokenMeasurement = createFirestoreUploader(measured.db,15000,() => { throw new Error('blocked local storage') })
-      assert.deepEqual((await brokenMeasurement(measured.uid,[event])).acceptedEventIds,[event.event_id])
-      assert.equal((await admin.collection('events').count().get()).data().count,before)
     })
     await t.test('valid 4/5-disk moves and illegal attempts stay within the Rules budget', async () => {
       const template = allTypes()[2]
@@ -122,7 +119,7 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
       await denied(batch.commit())
     })
     await t.test('direct SDK bypass cannot submit extra personal fields, formal data or invalid boards', async () => {
-      for (const event of [game({ email: 'forbidden@example.com' }), game({ is_pilot: false }), game({ mode: 'collect' }),
+      for (const event of [game({ email: 'forbidden@example.com' }), game({ is_pilot: false }), game({ mode: 'policy' }),
         game({ seq: 0 }), game({ start_state: '2,2,2' }), game({ optimal_total: 8 }), game({ game_id: null })]) {
         await denied(rawBatch(first.db, first.uid, event).commit())
       }

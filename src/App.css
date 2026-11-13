@@ -7,3 +7,7 @@
 .local-records{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:20px;border:1px dashed #cdd8c3;border-radius:12px}.local-records strong{font-size:13px}.local-records p{font-size:11px}.local-records button{flex-shrink:0}@media(max-width:650px){.local-records{flex-wrap:wrap}}
 
 .record-actions{display:flex;gap:10px;flex-wrap:wrap}.game-footer{flex-wrap:wrap}
+.consent { display: flex; gap: .7rem; align-items: flex-start; line-height: 1.7; font-size: .9rem; margin-top: 1rem; }
+.consent input { flex: 0 0 auto; margin-top: .35rem; width: 1.1rem; height: 1.1rem; }
+.levels > span { padding: .6rem 1rem; border-radius: .7rem; background: #f5f6f2; color: #75867e; }
+.levels > span.active { background: #90a79b; color: white; }

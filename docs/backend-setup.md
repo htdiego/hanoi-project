@@ -64,4 +64,4 @@ Spark 的 Firestore 免費額度為每天 20,000 文件寫入、50,000 讀取、
 
 ## 正式收集
 
-現階段只允許試玩事件。正式同意、局序、子目標、共用 solver、未完成局與研究驗收項目見 [backend-handoff.md](backend-handoff.md)。
+現階段只允許試玩事件；固定局序、子目標、共用 Solver 與中斷補記已實作。正式同意、教師審核提示及研究驗收項目見 [backend-handoff.md](backend-handoff.md)。

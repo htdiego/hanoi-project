@@ -1,0 +1,3504 @@
+{
+  "schema": 1,
+  "goal_peg": 2,
+  "tables": {
+    "3": {
+      "0,0,0": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,0": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "2,0,0": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,0": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,0": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2": {
+        "dist": 0,
+        "optimal_moves": []
+      }
+    },
+    "4": {
+      "0,0,0,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,0,1": {
+        "dist": 8,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,0,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,0": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,1,2": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,0": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,0,0": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,1": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,0": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,1": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,1": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,2,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,0": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,1": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,0": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,1": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,1,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,1": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,0": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,1": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,0,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,0": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,1": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,0": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,0,1": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,2": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,0": {
+        "dist": 8,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,1,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,1": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,0": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,0,1": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,0": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,1": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,1,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,0": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "2,0,0,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,1": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,0,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,0": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,0": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,1": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,0,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,1": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,0": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,0": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,1": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,0,0": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,1": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,0": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,1": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,0": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,1": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,2,2": {
+        "dist": 0,
+        "optimal_moves": []
+      }
+    },
+    "5": {
+      "0,0,0,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,0,0,1": {
+        "dist": 16,
+        "optimal_moves": [
+          {
+            "disk": 5,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,0,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,0,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,0,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,0,1,2": {
+        "dist": 8,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,0,2,0": {
+        "dist": 24,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,0,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,0,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,0,0": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,1,0,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,1,0": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,1,1": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,1,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,1,2,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,1,2,2": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,0,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,0,2": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,1,0": {
+        "dist": 20,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,1,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,0,2,2,1": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,0,2,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,0,0,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,0,0,1": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,0,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,1,0": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,1,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,0,1,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,2,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,2,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,0,2,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,0,1": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,0,2": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,1,0": {
+        "dist": 17,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,1,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,2,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,1,2,1": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,1,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,0,0": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,0,1": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,2,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,1,1": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,1,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,2,2,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,1,2,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,1,2,2,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,0,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,0,1": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,0,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,1,0": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,1,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,1,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,2,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,0,2,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,0,2,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,0,1": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,1,0,2": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,1,0": {
+        "dist": 18,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,1,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,1,2,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,1,2,1": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,1,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,0,0": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,2,0,1": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,1,1": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "0,2,2,1,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,2,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "0,2,2,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,0,1": {
+        "dist": 17,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,0,0,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,1,0": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,1,2": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,0,2,0": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,0,2,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,0,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,0,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,1,0,1": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,0,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,1,0": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,1,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,1,1,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,2,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,2,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,1,2,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,0,0": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,0,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,1,0": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,1,1": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,0,2,2,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,0,2,2,2": {
+        "dist": 2,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,0,0": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,0,1": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,0,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,0,1,1": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,1,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,2,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,0,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,0,2,2": {
+        "dist": 4,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,1,0,2": {
+        "dist": 8,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,1,0": {
+        "dist": 16,
+        "optimal_moves": [
+          {
+            "disk": 5,
+            "from": 0,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,1,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,1,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,1,2,1": {
+        "dist": 24,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,1,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,0,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,0,1": {
+        "dist": 20,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,1,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,1,2": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,2,0": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,1,2,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,1,2,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,0,1": {
+        "dist": 18,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,0,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,0,1,0": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,0,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,1,2": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,2,0": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,0,2,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,0,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,0,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,0,1": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,1,0,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,1,0": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,1,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,1,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,1,2,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,1,2,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,1,2,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,0,0": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,2,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,0,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,1,0": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,1,1": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "1,2,2,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,2,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "1,2,2,2,2": {
+        "dist": 1,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 1,
+            "to": 2
+          }
+        ]
+      },
+      "2,0,0,0,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,0,1": {
+        "dist": 17,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,0,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,1,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,1,2": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,0,2,0": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,0,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,0,2,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,0,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,1,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,0,2": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,1,0": {
+        "dist": 18,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,1,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,1,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,2,1": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,1,2,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,0,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,0,1": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,0,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,1,0": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,1,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,1,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,2,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,0,2,2,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,0,2,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,0,0,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,0,0,1": {
+        "dist": 18,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,1,1": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,0,1,2": {
+        "dist": 10,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,2,0": {
+        "dist": 26,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,0,2,2": {
+        "dist": 5,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,0,0": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,0,2": {
+        "dist": 9,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,1,0": {
+        "dist": 17,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,1,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,1,2,1": {
+        "dist": 25,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,1,2,2": {
+        "dist": 6,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,0,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,0,1": {
+        "dist": 21,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,2,0,2": {
+        "dist": 14,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,1,0": {
+        "dist": 22,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,1,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,1,2": {
+        "dist": 13,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,2,2,0": {
+        "dist": 29,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,1,2,2,1": {
+        "dist": 30,
+        "optimal_moves": [
+          {
+            "disk": 2,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,1,2,2,2": {
+        "dist": 3,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,0,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,0,0,1": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,0,2": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,1,0": {
+        "dist": 20,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,0,1,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,2,0": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,2,1": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,0,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,0,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,1,0,1": {
+        "dist": 20,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,0,2": {
+        "dist": 11,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,1,0": {
+        "dist": 19,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,1,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,1,1,2": {
+        "dist": 12,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,2,0": {
+        "dist": 28,
+        "optimal_moves": [
+          {
+            "disk": 3,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,2,1": {
+        "dist": 27,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,1,2,2": {
+        "dist": 7,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,0,0": {
+        "dist": 24,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 0,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,0,1": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,2,0,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,1,0": {
+        "dist": 23,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,1,1": {
+        "dist": 24,
+        "optimal_moves": [
+          {
+            "disk": 4,
+            "from": 1,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,2,1,2": {
+        "dist": 15,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,2,2,0": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 0
+          }
+        ]
+      },
+      "2,2,2,2,1": {
+        "dist": 31,
+        "optimal_moves": [
+          {
+            "disk": 1,
+            "from": 2,
+            "to": 1
+          }
+        ]
+      },
+      "2,2,2,2,2": {
+        "dist": 0,
+        "optimal_moves": []
+      }
+    }
+  }
+}

@@ -1,9 +1,10 @@
 import { browserIdentity, newBrowserIdentity } from './identity'
 import { APP_VERSION, config, CONFIG_HASH } from './config'
 import { EventQueue, type ClientEvent } from './eventQueue.ts'
-import { ensureAnonymousUser, firebaseTarget, queueName, uploadEvents, usageRecorder } from './firebase'
+import { ensureAnonymousUser, firebaseTarget, queueName, uploadEvents } from './firebase'
 import { MAX_UPLOAD_EVENTS } from './firestoreUpload'
-import { buildUsageReport } from './usage'
+import study from './study.json'
+import { interruptedSessionEvents } from './recovery'
 
 const LEGACY_KEY = 'hanoi-pilot-events-v1'
 let events: Record<string, unknown>[] = []
@@ -22,6 +23,7 @@ let playerId = identity.id
 let seq = 0
 let gameId: string | null = null
 let attempt = 0
+let sessionEnded = false
 let queue: EventQueue | null = null
 let ready = false
 let busy = false
@@ -52,6 +54,10 @@ export function initializeLogger() {
       const saved = await queue.all()
       const known = new Set(events.map(event => event.event_id))
       events.push(...saved.filter(item => !known.has(item.eventId)).map(item => item.event))
+      for (const event of interruptedSessionEvents(saved.map(item => item.event), playerId)) {
+        await queue.append(event)
+        events.push(event)
+      }
       totals = await queue.counts()
     } catch { storageError = '無法開啟本機資料庫；本次紀錄只暫存在記憶體，請在關閉前匯出。' }
     ready = true
@@ -80,6 +86,7 @@ export async function flushEvents() {
   notify()
   try {
     await writes
+    if (!(await activeQueue.pending(1)).length) { uploadError = ''; return }
     if (!navigator.onLine) throw new Error('offline')
     const uid = await ensureAnonymousUser()
     await activeQueue.bindOwner(uid)
@@ -109,8 +116,14 @@ export async function flushEvents() {
         : '目前無法完成傳送，紀錄會保留並自動重試。請檢查網路、Firestore 規則與用量。'
     scheduleRetry()
   } finally {
+    totals = await activeQueue.counts()
     busy = false
     notify()
+    // A new event may have been saved while the last upload was finishing.
+    if (totals.pending && !uploadError) {
+      clearTimeout(retryTimer)
+      retryTimer = setTimeout(() => { void flushEvents() }, 2000)
+    }
   }
 }
 
@@ -127,7 +140,7 @@ export function logEvent(type: string, data: Record<string, unknown> = {}) {
   const event: ClientEvent = JSON.parse(JSON.stringify({ ...data, event_id: crypto.randomUUID(), type, player_id: playerId,
     session_id: sessionId, game_id: gameId, seq: ++seq,
     t_client: new Date().toISOString(), t_mono_ms: performance.now(),
-    app_version: APP_VERSION, config_hash: CONFIG_HASH, is_pilot: true, is_practice: true }))
+    app_version: APP_VERSION, config_hash: CONFIG_HASH, is_pilot: study.is_pilot, is_practice: false }))
   events.push(event)
   writes = writes.then(async () => {
     if (!queue) throw new Error('database-unavailable')
@@ -144,13 +157,20 @@ export function logEvent(type: string, data: Record<string, unknown> = {}) {
   })
   notify()
 }
-export function startGame(n: number, state: string) {
-  if (!attempt) logEvent('session_start', { mode: config.mode, config, identity_source: 'local_anonymous', identity_persistent: identity.persistent,
+export function startGame(n: number, state: string, order: number, consent: boolean) {
+  if (!consent || sessionEnded) throw new Error('必須先確認同意並建立新的玩家流程。')
+  if (!attempt) logEvent('session_start', { mode: config.mode, config, consent: true, consent_version: study.consent_version, identity_source: 'local_anonymous', identity_persistent: identity.persistent,
     device_type: matchMedia('(pointer: coarse)').matches ? (screen.width < 768 ? 'phone' : 'tablet') : 'desktop',
     input_type: matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse',
   })
   gameId = crypto.randomUUID()
-  logEvent('game_start', { n_disks: n, attempt_no: ++attempt, start_state: state, mode: config.mode, optimal_total: 2 ** n - 1 })
+  logEvent('game_start', { n_disks: n, attempt_no: ++attempt, game_order_index: order, start_state: state, mode: config.mode, optimal_total: 2 ** n - 1 })
+}
+export function endSession(reason: 'completed' | 'player_changed') {
+  if (!attempt || sessionEnded) return
+  gameId = null
+  logEvent('session_end', { reason })
+  sessionEnded = true
 }
 export async function exportEvents() {
   await writes
@@ -164,22 +184,8 @@ export async function exportEvents() {
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-export async function exportUsageReport() {
-  await writes
-  if (!queue) return
-  const report = { target: firebaseTarget, ...buildUsageReport(await queue.all(), usageRecorder.snapshot()) }
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `hanoi-usage-${firebaseTarget}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 export function switchPlayer() {
-  if (attempt > 0) {
-    gameId = null
-    logEvent('session_end', { reason: 'player_changed' })
-  }
+  endSession('player_changed')
   // UID identifies this browser's uploader. Switching participant preserves old queue ownership.
   identity = newBrowserIdentity()
   playerId = identity.id
@@ -187,5 +193,6 @@ export function switchPlayer() {
   seq = 0
   gameId = null
   attempt = 0
+  sessionEnded = false
   notify()
 }

@@ -1,5 +1,5 @@
 {
   "review": { "id": "demo-review-v1", "text": "你剛剛試過：把 {disk} 號盤從 {from} 柱移到 {to} 柱。" },
-  "subgoal": { "id": "demo-subgoal-v1", "text": "先試著把 {disk} 號盤從 {from} 柱移到 {to} 柱。" },
+  "subgoal": { "id": "collect-subgoal-v1", "text": "先把 {disks} 移到 {peg} 柱。", "single_disk": "{disk} 號盤", "disk_stack": "1 到 {k} 號盤" },
   "planning": { "id": "demo-planning-v1", "text": "先想想接下來要走幾步，再動手。" }
 }

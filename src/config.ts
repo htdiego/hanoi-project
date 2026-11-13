@@ -1,6 +1,10 @@
-export const APP_VERSION = '0.13.1-spark-pilot'
+export const APP_VERSION = '1.0.0-collect-pilot'
 export const config = Object.freeze({
-  mode: 'prototype',
+  mode: 'collect',
+  n_disks_per_game: Object.freeze([3, 4]),
+  order_mode: 'fixed',
+  label_penalty_a: 0.5,
+  label_penalty_b: 0.5,
   game_time_limit_s: 600,
   min_moves_before_first: 2,
   cooldown_moves: 5,
@@ -13,7 +17,7 @@ export const config = Object.freeze({
   periodic_every: 8,
   max_dp_per_game: 8,
   arm_probs: Object.freeze({ none: 0.25, review: 0.25, subgoal: 0.25, planning: 0.25 }),
-  hint_policy: 'random-auto-and-request-demo-v1',
+  hint_policy: 'random-auto-and-request-collect-v1',
   requested_arm_probs: Object.freeze({ none: 0, review: 1 / 3, subgoal: 1 / 3, planning: 1 / 3 }),
 })
 

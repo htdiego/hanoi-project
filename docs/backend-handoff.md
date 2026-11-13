@@ -1,6 +1,6 @@
 # Spark 版前後端交接
 
-版本 0.13.1-spark-pilot。分支 `codex/spark-firestore`，原 Functions 實作在 `backend`。這版不部署也不呼叫 Cloud Functions。0.13.1 增加本機用量報告，不改變事件格式、提示規則或 Firestore 資料結構。
+版本 1.0.0-collect-pilot，分支 collect-system。原 Spark／用量測試版本在 codex/spark-firestore。只發布資料蒐集與匯出功能；不含用量報告。
 
 ## 上傳與確認
 
@@ -48,9 +48,9 @@ Firebase UID 為瀏覽器的上傳者，一個 UID 可綁定多個先後使用�
 
 ## 格式與驗證
 
-`src/eventSchema.ts` 是前端完整 schema，事件種類與基本欄位沿用舊版。所有新事件固定 pilot/practice/prototype；不接受 formal/collect。
+`src/eventSchema.ts` 是前端完整 schema，事件種類與基本欄位沿用舊版。所有新事件固定 is_pilot=true、is_practice=false、mode=collect；正式受試資料暫不接受。舊 prototype/practice 事件仍可按原內容補送，不改寫既有紀錄。session_start 強制同意、同意版本、裝置與輸入方式，game_start 強制 game_order_index。
 
-Rules 獨立檢查：匿名登入、owner_uid、UUID、文件 ID、玩家/session 歸屬、event_id 唯一性、必填與允許欄位、型別、盤數與初始盤面、不合法／合法移動和盤面一致性、操作時間一致性、提示參數、固定分配機率及 rng_draw 對應 arm。不接受額外任意個資欄位或任意巢狀 config。
+Rules 獨立檢查：匿名登入、owner_uid、UUID、文件 ID、玩家/session 歸屬、event_id 唯一性、必填與允許欄位、型別、盤數與初始盤面、不合法／合法移動和盤面一致性、操作時間一致性、提示參數（移動或 k/peg 子目標）、固定分配機率及 rng_draw 對應 arm。不接受額外任意個資欄位或任意巢狀 config。
 
 session_start 的 config 必須等於本版 `src/config.ts` 的試玩設定，避免高成本逐欄檢查超過 Rules 運算上限，也固定收集參數。修改參數時須同步更新 Rules 的 snapshot、版本與測試，再部署。
 
@@ -58,4 +58,4 @@ Rules 是有上限的規則語言：未重算每個 dist 的 BFS 正確性，未
 
 ## 仍待正式驗收
 
-正式同意與版本、固定盤數順序及 game_order_index、練習分流、教師審核文字與完整子目標算法、共用 solver JSON、未完成局、平板實測、label 窗口及係數仍待完成。試玩紀錄不得混成正式訓練資料。對外收集前亦需完成 App Check／濫用控制、配額安排、資料保存與管理者權限驗收。
+已實作試玩同意與版本、固定 [3,4] 局序／game_order_index、完整規格子目標、共用 solver JSON，以及中斷補記。正式同意與教師審核文字未提供、平板實機與正式研究驗收仍待團隊完成。試玩紀錄不得混成正式訓練資料。label 依規格離線計算，不加入網頁。

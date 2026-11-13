@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { documentId, eventSchema } from '../src/eventSchema.ts'
+import { allTypes } from './fixtures.ts'
 
 const base = () => ({
   event_id: crypto.randomUUID(), player_id: crypto.randomUUID(), session_id: crypto.randomUUID(), game_id: crypto.randomUUID(),
@@ -34,4 +35,14 @@ test('move validation detects impossible moves and inconsistent time fields', ()
   assert.equal(eventSchema.safeParse(event).success, true)
   for (const bad of [{ ...event, disk: 3 }, { ...event, state_after: '2,2,2' }, { ...event, move_idx: null },
     { ...event, operation_duration_ms: 100 }, { ...event, active_operation_ms: 100 }]) assert.equal(eventSchema.safeParse(bad).success, false)
+})
+
+test('collect requires consent and game order; subgoal stack params are supported', () => {
+  const events = allTypes()
+  events.forEach(event => eventSchema.parse(event))
+  for (const event of [{ ...events[0], consent: false }, { ...events[0], consent_version: undefined },
+    { ...events[0], is_practice: true }, { ...events[1], game_order_index: undefined }]) {
+    assert.equal(eventSchema.safeParse(event).success, false)
+  }
+  eventSchema.parse({ ...events[5], arm: 'subgoal', params: { k: 2, peg: 1 } })
 })
