@@ -2,6 +2,8 @@
 
 分支 `collect-system`，版本 `1.0.0-collect-pilot`。依 [原始蒐集規格](https://claude.ai/artifact/7y3oWFBxa3dMAPNDyF7Nsr) 實作，只保留遊戲、隨機提示、匿名事件紀錄與匯出；不含模型、policy、機器人、復原按鈕及用量報告。
 
+遊玩網站：https://hanoi-collect.web.app/
+
 目前發佈組員試玩：`mode=collect`、`is_pilot=true`、`is_practice=false`。教師審核提示與正式同意文字尚未提供，不能將此版本資料當成正式受試資料。規格的回顧提示保留固定一句，依這局最後一次合法移動填入；不會改成最佳下一步。
 
 ## 本機執行
