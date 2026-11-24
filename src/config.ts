@@ -1,5 +1,5 @@
 import hintTexts from './hints.json' with { type: 'json' }
-export const APP_VERSION = '0.12.0-pilot'
+export const APP_VERSION = '0.13.0-pilot'
 export const config = Object.freeze({
   mode: 'prototype',
   game_time_limit_s: 600,
@@ -9,9 +9,9 @@ export const config = Object.freeze({
   max_requests_per_game: 3,
   hint_display_s: 6,
   outcome_window_moves: 5,
-  pause_threshold_s: 10,
-  no_progress_k: 4,
-  periodic_every: 8,
+  pause_threshold_s: 6,
+  no_progress_k: 3,
+  periodic_every: 5,
   max_dp_per_game: 8,
   arm_probs: Object.freeze({ none: 0.25, review: 0.25, subgoal: 0.25, planning: 0.25 }),
   hint_policy: 'random-auto-and-request-subgoal-v2',

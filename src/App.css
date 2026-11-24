@@ -7,3 +7,4 @@
 .local-records{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:20px;border:1px dashed #cdd8c3;border-radius:12px}.local-records strong{font-size:13px}.local-records p{font-size:11px}.local-records button{flex-shrink:0}@media(max-width:650px){.local-records{flex-wrap:wrap}}
 
 .record-actions{display:flex;gap:10px;flex-wrap:wrap}.game-footer{flex-wrap:wrap}
+.hint-copy p.hint-active{font-size:15px;font-weight:700;color:#2f4a2d}@media(max-width:650px){.hint-copy p.hint-active{font-size:14px}}
