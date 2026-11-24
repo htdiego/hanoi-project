@@ -1,6 +1,6 @@
 # 河內塔前後端串接說明
 
-目前版本為 0.11.0-pilot。本文件描述現有前端與建議的交接介面，尚未連線 Firebase，也未達正式收集資料的驗收條件。
+目前版本為 0.12.0-pilot。本文件描述現有前端與建議的交接介面，尚未連線 Firebase，也未達正式收集資料的驗收條件。
 
 ## 目前可用的前端
 
@@ -9,7 +9,7 @@
 - 本機匿名玩家代碼；重新整理沿用 player_id，重新開啟建立新 session_id。
 - 換下一位玩家會結束原 session、產生新 player_id/session_id，保留既有事件。
 - 本機 localStorage 保存事件，匯出累積 JSONL；目前沒有待送佇列、伺服器確認或重送功能。
-- 所有資料固定 is_pilot=true、is_practice=true，mode=prototype，提示為示範。
+- 所有資料固定 is_pilot=true、is_practice=true，mode=prototype，提示文字為依幼教系想法整理的版本，尚待教師審核。
 
 ## 分工與需要後端提供的資料
 
@@ -93,7 +93,7 @@ type UploadResult = {
 
 ## 正式資料收集前待完成
 
-1. 提示文字由團隊審核。目前 subgoal 僅為一個 BFS 最佳移動的示範，尚非規格中的完整子目標算法。
+1. 提示文字由團隊審核。subgoal 已改為規格第 7 節的子目標算法，有三種句型（text_id：subgoal-range-v1、subgoal-single-v1、subgoal-move-v1），分析時視為同一個 arm；`hint_shown.params` 會記 `kind`、`k`、`peg`。review 為 review-v1，planning 為 planning-v1。提示文字已納入 `config_hash`，改文字會讓 hash 改變。
 2. consent 與正式玩家流程；目前未取得或記錄正式同意，不能把試玩紀錄當正式資料。
 3. IndexedDB 待送佇列、重送、送達確認、Firebase 匿名登入與權限驗證。
 4. 補 session_start 的裝置/輸入方式，game_order_index，以及關頁/重新載入造成的不完整局處理。

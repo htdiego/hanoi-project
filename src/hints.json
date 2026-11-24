@@ -1,5 +1,9 @@
 {
-  "review": { "id": "demo-review-v1", "text": "你剛剛試過：把 {disk} 號盤從 {from} 柱移到 {to} 柱。" },
-  "subgoal": { "id": "demo-subgoal-v1", "text": "先試著把 {disk} 號盤從 {from} 柱移到 {to} 柱。" },
-  "planning": { "id": "demo-planning-v1", "text": "先想想接下來要走幾步，再動手。" }
+  "review": { "id": "review-v1", "text": "你剛剛把 {disk} 號盤從 {from} 柱移到 {to} 柱。這一步有更靠近目標嗎？" },
+  "subgoal": {
+    "range": { "id": "subgoal-range-v1", "text": "先把 1 到 {upto} 號盤都移到 {peg} 柱。" },
+    "single": { "id": "subgoal-single-v1", "text": "先把 1 號盤移到 {peg} 柱。" },
+    "move": { "id": "subgoal-move-v1", "text": "把 {disk} 號盤移到 {peg} 柱。" }
+  },
+  "planning": { "id": "planning-v1", "text": "先想想接下來要走幾步，再動手。" }
 }

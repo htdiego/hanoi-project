@@ -2,7 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import './App.css'
 import { canDecide, automaticReasons, drawAutomaticHint } from './decisions'
 import hintTemplates from './hints.json'
-import { drawRequestedHint, nextOptimalMove, renderHint } from './hints'
+import { drawRequestedHint, buildHint } from './hints'
+import type { HintTemplates } from './hints'
 import { config } from './config'
 import { PauseClock } from './pauseClock'
 import { createBoard, isSolved, moveDisk, serializeBoard, distance } from './hanoi'
@@ -227,12 +228,10 @@ function App() {
       moves_since_progress: noProgress.current,
       probs: requested ? config.requested_arm_probs : config.arm_probs, arm, rng_draw: rngDraw, is_demo: true })
     if (arm !== 'none') {
-      const params = arm === 'review' ? lastMove.current : arm === 'subgoal' ? nextOptimalMove(pegs) : null
-      const template = hintTemplates[arm]
-      const text = renderHint(template.text, params)
+      const built = buildHint(hintTemplates as HintTemplates, arm, pegs, lastMove.current)
       activeHintId.current = dpId
-      record('hint_shown', { dp_id: dpId, arm, text_id: template.id, text_rendered: text, params, is_demo: true })
-      setHint(text)
+      record('hint_shown', { dp_id: dpId, arm, text_id: built.id, text_rendered: built.text, params: built.params, is_demo: true })
+      setHint(built.text)
     }
     setLastHintMove(moves)
     setCooldown(config.cooldown_seconds)
