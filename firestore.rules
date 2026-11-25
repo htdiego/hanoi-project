@@ -30,7 +30,7 @@ service cloud.firestore {
     function snapshot(c) {
       // Freeze the reviewed pilot configuration and stay below the Rules
       // expression budget. Parameter changes require a matching Rules release.
-      return c == {"mode":"collect","n_disks_per_game":[3,4],"order_mode":"fixed","label_penalty_a":0.5,"label_penalty_b":0.5,"game_time_limit_s":600,"min_moves_before_first":2,"cooldown_moves":5,"cooldown_seconds":15,"max_requests_per_game":3,"hint_display_s":6,"outcome_window_moves":5,"pause_threshold_s":10,"no_progress_k":4,"periodic_every":8,"max_dp_per_game":8,"arm_probs":{"none":0.25,"review":0.25,"subgoal":0.25,"planning":0.25},"hint_policy":"random-auto-and-request-collect-v1","requested_arm_probs":{"none":0,"review":0.3333333333333333,"subgoal":0.3333333333333333,"planning":0.3333333333333333}} || c == {
+      return c == {"mode":"collect","n_disks_per_game":[3,4,5],"order_mode":"fixed","label_penalty_a":0.5,"label_penalty_b":0.5,"game_time_limit_s":600,"min_moves_before_first":0,"cooldown_moves":0,"cooldown_seconds":0,"max_requests_per_game":3,"hint_display_s":6,"outcome_window_moves":5,"pause_threshold_s":5,"no_progress_k":3,"periodic_every":5,"max_dp_per_game":8,"arm_probs":{"none":0.25,"review":0.25,"subgoal":0.25,"planning":0.25},"hint_policy":"random-auto-and-request-collect-v1","requested_arm_probs":{"none":0,"review":0.3333333333333333,"subgoal":0.3333333333333333,"planning":0.3333333333333333}} || c == {
         'mode':'prototype', 'game_time_limit_s':600, 'min_moves_before_first':2,
         'cooldown_moves':5, 'cooldown_seconds':15, 'max_requests_per_game':3,
         'hint_display_s':6, 'outcome_window_moves':5, 'pause_threshold_s':10,

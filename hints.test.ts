@@ -32,6 +32,6 @@ for (const n of [3,4,5]) for(let code=0;code<3**n;code++) {
   }
 }
 console.log('Requested hint boundaries and all 351 subgoal states passed')
-assert.equal(renderHint(templates.review.text,{disk:1,from:1,to:0}), '你剛剛試過：把 1 號盤從 B 柱移到 A 柱。')
+assert.equal(renderHint(templates.review.text,{disk:1,from:1,to:0}), '你剛剛把 1 號盤從 B 柱移到 A 柱。想一想，這一步幫你做到了什麼？')
 assert.deepEqual(subgoalForBoard([[3,2,1],[],[]])?.params,{k:2,peg:1})
 assert.deepEqual(subgoalForBoard([[3],[2,1],[]])?.params,{disk:3,from:0,to:2})

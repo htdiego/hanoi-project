@@ -4,6 +4,13 @@ export function canDecide(moves: number, now: number, lastMove: number | null, l
     (lastMove === null || moves - lastMove >= config.cooldown_moves) &&
     (lastTime === null || now - lastTime >= config.cooldown_seconds * 1000)
 }
+// No cooldown, but a pause must not fire repeatedly. Within the same legal-move count, only a renewed long_pause
+// (one full pause threshold after the previous decision) may trigger another decision, so an idle child always gets a hint eventually.
+export function allowedAutoReasons(reasons: string[], moves: number, lastMove: number | null, now: number, lastAt: number | null): string[] {
+  if (lastMove !== moves) return reasons
+  if (lastAt !== null && now - lastAt >= config.pause_threshold_s * 1000 && reasons.includes('long_pause')) return ['long_pause']
+  return []
+}
 export function automaticReasons(moves: number, pause: number, noProgress: number): string[] {
   const reasons: string[] = []
   if (pause >= config.pause_threshold_s * 1000) reasons.push('long_pause')

@@ -1,20 +1,20 @@
-export const APP_VERSION = '1.0.0-collect-pilot'
+export const APP_VERSION = '1.4.1-collect-pilot'
 export const config = Object.freeze({
   mode: 'collect',
-  n_disks_per_game: Object.freeze([3, 4]),
+  n_disks_per_game: Object.freeze([3, 4, 5]),
   order_mode: 'fixed',
   label_penalty_a: 0.5,
   label_penalty_b: 0.5,
   game_time_limit_s: 600,
-  min_moves_before_first: 2,
-  cooldown_moves: 5,
-  cooldown_seconds: 15,
+  min_moves_before_first: 0,
+  cooldown_moves: 0,
+  cooldown_seconds: 0,
   max_requests_per_game: 3,
-  hint_display_s: 6,
+  hint_display_s: 6, // no longer used: hints stay until the player's next legal move (kept for Rules snapshot compatibility)
   outcome_window_moves: 5,
-  pause_threshold_s: 10,
-  no_progress_k: 4,
-  periodic_every: 8,
+  pause_threshold_s: 5,
+  no_progress_k: 3,
+  periodic_every: 5,
   max_dp_per_game: 8,
   arm_probs: Object.freeze({ none: 0.25, review: 0.25, subgoal: 0.25, planning: 0.25 }),
   hint_policy: 'random-auto-and-request-collect-v1',
@@ -29,4 +29,5 @@ export function fingerprint(value: unknown): string {
   return `fnv1a32-${(hash >>> 0).toString(16).padStart(8, '0')}`
 }
 export const CONFIG_HASH = fingerprint(config)
-if (config.cooldown_moves < config.outcome_window_moves) throw new Error('提示冷卻步數不可小於觀察窗口')
+// v1.3.0: hints may appear at any time (including before the first move) once cooldown_seconds has passed.
+// Outcome windows of nearby decision points can therefore overlap; handle that in offline analysis.

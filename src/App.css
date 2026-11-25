@@ -11,3 +11,4 @@
 .consent input { flex: 0 0 auto; margin-top: .35rem; width: 1.1rem; height: 1.1rem; }
 .levels > span { padding: .6rem 1rem; border-radius: .7rem; background: #f5f6f2; color: #75867e; }
 .levels > span.active { background: #90a79b; color: white; }
+.hint-panel{border:2px solid #6f9460;background:#f1f7e9}.hint-copy p{font-size:15px;font-weight:700;color:#2f4a2d}.hint-copy small{font-weight:700;color:#5d6b58}.hint-copy p.hint-active{font-size:17px;color:#1f3a1f}.hint-button{font-weight:700;background:#d3e5c3}@media(max-width:650px){.hint-copy p{font-size:14px}.hint-copy p.hint-active{font-size:16px}}

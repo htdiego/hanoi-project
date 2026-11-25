@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
 import './App.css'
-import { canDecide, automaticReasons, drawAutomaticHint } from './decisions'
+import { canDecide, allowedAutoReasons, automaticReasons, drawAutomaticHint } from './decisions'
 import hintTemplates from './hints.json'
 import { drawRequestedHint, subgoalForBoard, renderHint, renderSubgoal } from './hints'
 import { config } from './config'
@@ -62,16 +62,6 @@ function App() {
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [started, finished])
-  useEffect(() => {
-    if (!hint) return
-    const timer = window.setTimeout(() => {
-      logEvent('hint_dismissed', { dp_id: activeHintId.current, by: 'timeout' })
-      activeHintId.current = null
-      pauseClock.current.reset(monotonicNow(), document.hidden)
-      setHint('')
-    }, config.hint_display_s * 1000)
-    return () => window.clearTimeout(timer)
-  }, [hint])
   useEffect(() => {
     if (cooldown <= 0) return
     const timer = window.setTimeout(() => setCooldown(cooldown - 1), 1000)
@@ -214,7 +204,7 @@ function App() {
     setMessage(isSolved(next, count) ? '挑戰完成！你成功把所有圓盤移到 C 柱了。' : '移動成功，想一想下一步。')
   }
   function requestHint() {
-    if (!started || finished || requests >= config.max_requests_per_game || cooldown > 0 || movesToHint > 0) return
+    if (!started || finished || Boolean(hint) || requests >= config.max_requests_per_game || cooldown > 0 || movesToHint > 0) return
     if (ended.current) return
     if (monotonicNow() >= deadline.current) { finishGame('timeout'); return }
     showDecision(['requested'])
@@ -240,7 +230,7 @@ function App() {
       probs: requested ? config.requested_arm_probs : config.arm_probs, arm, rng_draw: rngDraw })
     if (arm !== 'none') {
       const params = arm === 'review' ? lastMove.current : arm === 'subgoal' ? subgoalForBoard(pegs)?.params ?? null : null
-      const template = hintTemplates[arm]
+      const template = arm === 'review' && !lastMove.current ? hintTemplates.review_empty : hintTemplates[arm]
       const text = arm === 'subgoal' && params ? renderSubgoal(hintTemplates.subgoal, params) : renderHint(template.text, arm === 'review' ? lastMove.current : null)
       activeHintId.current = dpId
       record('hint_shown', { dp_id: dpId, arm, text_id: template.id, text_rendered: text, params })
@@ -250,8 +240,8 @@ function App() {
     setCooldown(config.cooldown_seconds)
   }
   const checkAutomaticHint = useEffectEvent(() => {
-    if (!started || finished || ended.current || document.hidden || selected !== null || monotonicNow() >= deadline.current) return
-    const reasons = automaticReasons(moves, pauseClock.current.snapshot(monotonicNow()).pause_before_ms, noProgress.current)
+    if (!started || finished || ended.current || document.hidden || selected !== null || activeHintId.current !== null || monotonicNow() >= deadline.current) return
+    const reasons = allowedAutoReasons(automaticReasons(moves, pauseClock.current.snapshot(monotonicNow()).pause_before_ms, noProgress.current), moves, lastDecisionMove.current, monotonicNow(), lastDecisionAt.current)
     if (reasons.length) showDecision(reasons)
   })
   useEffect(() => {
@@ -269,7 +259,7 @@ function App() {
         <div className="toolbar"><div><span className="section-label">第 {gameOrderIndex} / {config.n_disks_per_game.length} 局</span><div className="levels">{config.n_disks_per_game.map((n, i) => <span key={i} className={gameOrderIndex === i + 1 ? 'active' : ''}>{n} 個圓盤</span>)}</div></div><div className="steps"><span>已走步數</span><strong>{String(moves).padStart(2, '0')}</strong></div></div>
         <div className="board">{pegs.map((peg, i) => <button key={i} className={`peg ${selected === i ? 'selected' : ''} ${i === 2 ? 'goal' : ''}`} aria-label={`${letters[i]} 柱，${peg.length} 個圓盤${selected === i ? '，已選取' : ''}`} aria-pressed={selected === i} disabled={!started || finished} onClick={() => pick(i)}><span className="peg-caption">{i === 0 ? '出發點' : i === 2 ? '目的地' : '中轉站'}</span><span className="post"/><span className="disks">{peg.map((disk, j) => <span key={disk} className={`disk disk-${disk} ${selected === i && j === peg.length - 1 ? 'lifted' : ''}`} style={{ width: `${32 + disk * 12}%` }}>{disk}</span>)}</span><span className="base"/><span className="peg-letter">{letters[i]}</span></button>)}</div>
         <div className={`feedback ${solved ? 'success' : ''}`} role="status"><span>{solved ? '✓' : '◎'}</span>{started ? message : '閱讀規則並確認同意後，按「開始第 1 局」。'}</div>
-        <aside className="hint-panel" aria-label="提示區"><div className="hint-copy"><span className="section-label">思考小幫手</span><p role="status">{hint || (solved ? '挑戰已完成，下一局再一起思考。' : '需要一點靈感嗎？提示會出現在這裡。')}</p><small>{!started ? '開始後可使用。' : requests >= config.max_requests_per_game ? '這局的提示次數已用完。' : cooldown > 0 || movesToHint > 0 ? `還需${movesToHint > 0 ? `完成 ${movesToHint} 步合法移動` : ''}${cooldown > 0 && movesToHint > 0 ? '，並' : ''}${cooldown > 0 ? `等待 ${cooldown} 秒` : ''}。` : `提示顯示 ${config.hint_display_s} 秒，或在下一次合法移動後消失。`}</small></div><button className="hint-button" disabled={!started || finished || requests >= config.max_requests_per_game || cooldown > 0 || movesToHint > 0} onClick={requestHint}>我要提示 <span>{config.max_requests_per_game - requests} / {config.max_requests_per_game}</span></button></aside>
+        <aside className="hint-panel" aria-label="提示區"><div className="hint-copy"><span className="section-label">思考小幫手</span><p role="status" className={hint ? 'hint-active' : undefined}>{hint || (solved ? '挑戰已完成，下一局再一起思考。' : '需要一點靈感嗎？提示會出現在這裡。')}</p><small>{!started ? '開始後可使用。' : hint ? '提示會停留到你完成下一步移動。' : requests >= config.max_requests_per_game ? '這局的提示次數已用完。' : cooldown > 0 || movesToHint > 0 ? `還需${movesToHint > 0 ? `完成 ${movesToHint} 步合法移動` : ''}${cooldown > 0 && movesToHint > 0 ? '，並' : ''}${cooldown > 0 ? `等待 ${cooldown} 秒` : ''}。` : '提示會在你完成下一步移動後消失。'}</small></div><button className="hint-button" disabled={!started || finished || Boolean(hint) || requests >= config.max_requests_per_game || cooldown > 0 || movesToHint > 0} onClick={requestHint}>我要提示 <span>{config.max_requests_per_game - requests} / {config.max_requests_per_game}</span></button></aside>
         <div className="game-footer"><span>每局限時 {config.game_time_limit_s / 60} 分鐘 · 點選來源柱 → 目的柱</span><button className="restart" disabled={!started || finished} onClick={() => finishGame('abandoned', moves, 'player_requested')}>結束這局</button><button className="restart" disabled={!started || finished} onClick={() => reset()}>↻ 重新開始這局</button></div>
       </section>
       <section className="local-records" aria-label="試玩紀錄"><div><strong>試玩紀錄 · {recordStatus.target}</strong><p>匿名玩家：{recordStatus.playerId.slice(0, 8)}</p><p role="status">共 {recordStatus.count} 筆 · 已送達 {recordStatus.sent} 筆 · 待傳送 {recordStatus.pending} 筆{recordStatus.busy ? ' · 傳送中' : ''}</p>{recordStatus.legacyCount > 0 && <p>含 {recordStatus.legacyCount} 筆舊版本機紀錄，可匯出，不會自動上傳。</p>}{recordStatus.error && <p role="alert">{recordStatus.error}</p>}</div><div className="record-actions"><button className="restart" disabled={!recordStatus.ready || (started && !finished)} onClick={nextPlayer}>換下一位玩家</button><button className="restart" disabled={!recordStatus.ready || recordStatus.busy} onClick={retryUpload}>重新傳送</button>{recordStatus.rejected > 0 && <button className="restart" disabled={recordStatus.busy} onClick={() => { void retryRejectedEvents() }}>重試遭拒事件</button>}<button className="restart" disabled={!recordStatus.count} onClick={() => { void exportEvents() }}>匯出 JSONL</button></div></section>
