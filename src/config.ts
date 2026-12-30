@@ -1,7 +1,7 @@
-export const APP_VERSION = '1.4.1-collect-pilot'
+export const APP_VERSION = '1.7.0-collect'
 export const config = Object.freeze({
   mode: 'collect',
-  n_disks_per_game: Object.freeze([3, 4, 5]),
+  n_disks_per_game: Object.freeze([5, 6, 7]),
   order_mode: 'fixed',
   label_penalty_a: 0.5,
   label_penalty_b: 0.5,
@@ -9,13 +9,13 @@ export const config = Object.freeze({
   min_moves_before_first: 0,
   cooldown_moves: 0,
   cooldown_seconds: 0,
-  max_requests_per_game: 3,
+  max_requests_per_game: 99,
   hint_display_s: 6, // no longer used: hints stay until the player's next legal move (kept for Rules snapshot compatibility)
   outcome_window_moves: 5,
-  pause_threshold_s: 5,
-  no_progress_k: 3,
-  periodic_every: 5,
-  max_dp_per_game: 8,
+  pause_threshold_s: 3,
+  no_progress_k: 0, // 0 = disabled: only long_pause (and the request button) trigger hints
+  periodic_every: 0, // 0 = disabled
+  max_dp_per_game: 20,
   arm_probs: Object.freeze({ none: 0.25, review: 0.25, subgoal: 0.25, planning: 0.25 }),
   hint_policy: 'random-auto-and-request-collect-v1',
   requested_arm_probs: Object.freeze({ none: 0, review: 1 / 3, subgoal: 1 / 3, planning: 1 / 3 }),

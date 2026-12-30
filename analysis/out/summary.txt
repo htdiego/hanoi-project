@@ -1,0 +1,24 @@
+input file: data/raw/hanoi-collect-2026-12-06T16-12-01-692Z.jsonl
+events read: 12890, kept after filters: 12890
+sessions: 43, with seq gaps: 3
+players: 37 (with >=1 game: 37)
+games: 113  outcomes: {'solved': 58, 'abandoned': 33, 'no_end_event': 14, 'timeout': 8}
+games per n_disks: {5: 56, 6: 30, 7: 27}
+games with seq gap: 4
+decision points (all): 881
+  dist at DP != dist after previous legal move (sanity, expect 0): 0
+  rank>0 repeats at same position: 60
+  at move 0: 79, review_empty: 24
+  no future move (label NaN): 34
+  full 5-move window: 821
+decision points (clean): 692  players: 34
+clean arm counts: {'subgoal': 200, 'review': 192, 'none': 152, 'planning': 148}
+clean requested: 25
+clean by config_hash: {'fnv1a32-29a53619': 526, 'fnv1a32-15ca33d2': 166}
+clean y_label mean by arm:
+          count   mean    std
+arm                          
+none        152  0.688  3.168
+planning    148  0.456  3.261
+review      192  0.867  3.147
+subgoal     200  0.905  3.333

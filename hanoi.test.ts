@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createBoard, moveDisk, isSolved, serializeBoard, distance } from './src/hanoi.ts'
-for (const n of [3, 4, 5]) {
+for (const n of [3, 4, 5, 6, 7]) {
   let board = createBoard(n)
   const original = serializeBoard(board)
   assert.equal(moveDisk(board, 1, 2).legal, false)
@@ -27,7 +27,7 @@ for (const n of [3, 4, 5]) {
 console.log('3–5 disk rules and complete solutions passed')
 
 
-for (const n of [3, 4, 5]) {
+for (const n of [3, 4, 5, 6, 7]) {
   assert.equal(distance(createBoard(n)), 2 ** n - 1)
   for (let encoded = 0; encoded < 3 ** n; encoded++) {
     const board: number[][] = [[], [], []]

@@ -1,0 +1,67 @@
+=== 1a. Observed y_label: arm minus none, within cluster (95% player-bootstrap CI) ===
+cluster  n_players      arm  n_arm  n_none  mean_arm  mean_none  diff_vs_none  ci_low  ci_high
+      0          4 planning      8      10    -0.500     -0.650         0.150  -0.267    2.500
+      0          4   review      5      10    -1.600     -0.650        -0.950  -1.821    1.583
+      0          4  subgoal     14      10    -1.214     -0.650        -0.564  -1.429    1.812
+      1         23 planning    130     133     0.273      0.549        -0.276  -0.939    0.299
+      1         23   review    172     133     0.703      0.549         0.155  -0.367    0.714
+      1         23  subgoal    173     133     0.899      0.549         0.350  -0.257    0.968
+      2          7 planning     10       9     3.600      4.222        -0.622  -1.600    1.500
+      2          7   review     15       9     3.567      4.222        -0.656  -2.733    0.333
+      2          7  subgoal     13       9     3.269      4.222        -0.953  -2.193    0.167
+
+=== 1b. Model counterfactual: predicted y_label(arm) - y_label(none), test rows only ===
+(rows pooled over 3 repeats; CI = 95% player bootstrap)
+        model cluster  n_players  n_rows      arm  uplift_vs_none  ci_low  ci_high best_arm
+ rf_C_cluster       0          4      98 planning          -0.015  -0.028    0.011  subgoal
+ rf_C_cluster       0          4      98   review           0.059   0.041    0.098  subgoal
+ rf_C_cluster       0          4      98  subgoal           0.072   0.019    0.129  subgoal
+ rf_C_cluster       1         24    1776 planning          -0.045  -0.051   -0.040  subgoal
+ rf_C_cluster       1         24    1776   review           0.033   0.024    0.042  subgoal
+ rf_C_cluster       1         24    1776  subgoal           0.073   0.037    0.119  subgoal
+ rf_C_cluster       2         10     202 planning           0.006  -0.015    0.024   review
+ rf_C_cluster       2         10     202   review           0.054   0.043    0.063   review
+ rf_C_cluster       2         10     202  subgoal          -0.010  -0.030    0.025   review
+rf_C_interact       0          4      98 planning          -0.007  -0.017    0.011   review
+rf_C_interact       0          4      98   review           0.048   0.019    0.085   review
+rf_C_interact       0          4      98  subgoal           0.039  -0.014    0.096   review
+rf_C_interact       1         24    1776 planning          -0.076  -0.088   -0.065  subgoal
+rf_C_interact       1         24    1776   review           0.043   0.025    0.062  subgoal
+rf_C_interact       1         24    1776  subgoal           0.136   0.078    0.205  subgoal
+rf_C_interact       2         10     202 planning           0.029  -0.000    0.056   review
+rf_C_interact       2         10     202   review           0.039   0.010    0.070   review
+rf_C_interact       2         10     202  subgoal          -0.039  -0.053   -0.006   review
+  rf_baseline       0          4      98 planning          -0.012  -0.027    0.022  subgoal
+  rf_baseline       0          4      98   review           0.058   0.030    0.118  subgoal
+  rf_baseline       0          4      98  subgoal           0.089   0.020    0.182  subgoal
+  rf_baseline       1         24    1776 planning          -0.035  -0.042   -0.029  subgoal
+  rf_baseline       1         24    1776   review           0.043   0.036    0.052  subgoal
+  rf_baseline       1         24    1776  subgoal           0.056   0.028    0.090  subgoal
+  rf_baseline       2         10     202 planning          -0.001  -0.021    0.017   review
+  rf_baseline       2         10     202   review           0.055   0.040    0.067   review
+  rf_baseline       2         10     202  subgoal           0.026   0.000    0.083   review
+
+=== 2. Paired comparison vs rf_baseline (negative diff = better than baseline) ===
+(per decision point error averaged over 3 repeats; 95% CI and p from player bootstrap)
+        model          vs metric    diff  ci_low  ci_high  p_boot_two_sided  players_better  n_players
+ rf_C_cluster rf_baseline    MAE -0.0035 -0.0439   0.0387            0.8124              24         34
+ rf_C_cluster rf_baseline    MSE -0.0761 -0.2568   0.1114            0.3780              23         34
+rf_C_interact rf_baseline    MAE -0.0026 -0.0422   0.0395            0.8384              20         34
+rf_C_interact rf_baseline    MSE -0.0747 -0.2494   0.1091            0.3696              24         34
+   dummy_mean rf_baseline    MAE  0.3007  0.1364   0.5008            0.0000               9         34
+   dummy_mean rf_baseline    MSE  1.4577  0.3895   2.7070            0.0032              13         34
+
+=== 3. Overall effect of each arm vs none, all players (95% player-bootstrap CI) ===
+          outcome      arm  n_arm  n_none  mean_arm  mean_none  diff_vs_none  ci_low  ci_high
+       y_label_w0 planning    148     152     1.311      1.480        -0.169  -0.759    0.355
+       y_label_w0   review    192     152     1.526      1.480         0.046  -0.381    0.482
+       y_label_w0  subgoal    200     152     1.635      1.480         0.155  -0.277    0.612
+     y_label_w0.5 planning    148     152     0.456      0.688        -0.231  -0.829    0.310
+     y_label_w0.5   review    192     152     0.867      0.688         0.180  -0.339    0.701
+     y_label_w0.5  subgoal    200     152     0.905      0.688         0.218  -0.334    0.738
+       y_label_w1 planning    148     152    -0.399     -0.105        -0.293  -0.960    0.297
+       y_label_w1   review    192     152     0.208     -0.105         0.314  -0.379    1.039
+       y_label_w1  subgoal    200     152     0.175     -0.105         0.280  -0.439    0.984
+next_move_optimal planning    148     152     0.378      0.401        -0.023  -0.115    0.069
+next_move_optimal   review    192     152     0.432      0.401         0.031  -0.043    0.116
+next_move_optimal  subgoal    200     152     0.515      0.401         0.114   0.046    0.191

@@ -28,3 +28,32 @@ exports/
 *.njsproj
 *.sln
 *.sw?
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Pilot exports (not part of the study data)
+hanoi-pilot-*.jsonl
+
+# Player data: submitted with the report as Group18_data.zip, never committed.
+# The consent text allows analysis within this project only.
+data/raw/
+/out/
+/part_C/
+dp_features_*.csv
+games.csv
+players.csv
+folds.csv
+*predictions*.csv
+oof_*.csv
+raw_data/
+policy_decisions.csv
+policy_model_scores.csv
+B_extended_features.csv
+C_clusters.csv
+C_counterfactual.csv
+*.jsonl
+*.zip

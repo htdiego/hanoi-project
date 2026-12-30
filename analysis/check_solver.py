@@ -18,7 +18,7 @@ def moves(state):
             yield {'disk': disk + 1, 'from': source, 'to': target}, tuple(after)
 
 checked = 0
-for n in (3, 4, 5):
+for n in (3, 4, 5, 6, 7):
     goal = (2,) * n
     distances = {goal: 0}
     queue = deque([goal])

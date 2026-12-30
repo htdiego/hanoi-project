@@ -1,0 +1,7 @@
+,DR_value,vs_Random,CI_lo,CI_hi
+Random,0.768,0.0,0.0,0.0
+Always none,0.638,-0.13,-0.369,0.101
+Always review,0.97,0.202,-0.138,0.597
+Always subgoal,0.981,0.213,-0.221,0.62
+Always planning,0.483,-0.285,-0.672,0.108
+A model policy,0.429,-0.339,-0.61,-0.031

@@ -1,6 +1,6 @@
 # Spark 版前後端交接
 
-版本 1.0.0-collect-pilot，分支 collect-system。原 Spark／用量測試版本在 codex/spark-firestore。只發布資料蒐集與匯出功能；不含用量報告。
+適用版本 1.7.0-collect（正式蒐集）。原 Spark／用量測試版本在 codex/spark-firestore。只發布資料蒐集與匯出功能；不含用量報告。
 
 ## 上傳與確認
 
@@ -48,14 +48,14 @@ Firebase UID 為瀏覽器的上傳者，一個 UID 可綁定多個先後使用�
 
 ## 格式與驗證
 
-`src/eventSchema.ts` 是前端完整 schema，事件種類與基本欄位沿用舊版。所有新事件固定 is_pilot=true、is_practice=false、mode=collect；正式受試資料暫不接受。舊 prototype/practice 事件仍可按原內容補送，不改寫既有紀錄。session_start 強制同意、同意版本、裝置與輸入方式，game_start 強制 game_order_index。
+`src/eventSchema.ts` 是前端完整 schema，事件種類與基本欄位沿用舊版。所有新事件固定 is_practice=false、mode=collect；is_pilot 由 src/study.json 決定（正式蒐集為 false，試玩為 true），Rules 兩者都接受。舊 prototype/practice 事件仍可按原內容補送，不改寫既有紀錄。session_start 強制同意、同意版本、裝置與輸入方式，game_start 強制 game_order_index。
 
 Rules 獨立檢查：匿名登入、owner_uid、UUID、文件 ID、玩家/session 歸屬、event_id 唯一性、必填與允許欄位、型別、盤數與初始盤面、不合法／合法移動和盤面一致性、操作時間一致性、提示參數（移動或 k/peg 子目標）、固定分配機率及 rng_draw 對應 arm。不接受額外任意個資欄位或任意巢狀 config。
 
-session_start 的 config 必須等於本版 `src/config.ts` 的試玩設定，避免高成本逐欄檢查超過 Rules 運算上限，也固定收集參數。修改參數時須同步更新 Rules 的 snapshot、版本與測試，再部署。
+session_start 的 config 必須等於本版 `src/config.ts` 的設定，避免高成本逐欄檢查超過 Rules 運算上限，也固定收集參數。修改參數時須同步更新 Rules 的 snapshot、版本與測試，再部署。
 
 Rules 是有上限的規則語言：未重算每個 dist 的 BFS 正確性，未重建跨事件整局、seq 缺漏、冷卻與 decision/hint 跨事件對應，UTC 字串也未做完整日曆日期驗證。前端 schema 與離線 Python 資料品質檢查仍需保留；API 舊版也未驗證所有跨事件流程。玩家是否真實操作或真實同意，不能只靠客戶端事件證明。
 
-## 仍待正式驗收
+## 正式蒐集
 
-已實作試玩同意與版本、固定 [3,4] 局序／game_order_index、完整規格子目標、共用 solver JSON，以及中斷補記。正式同意與教師審核文字未提供、平板實機與正式研究驗收仍待團隊完成。試玩紀錄不得混成正式訓練資料。label 依規格離線計算，不加入網頁。
+已實作同意說明與版本、固定 [5,6,7] 局序／game_order_index、完整規格子目標、共用 solver JSON，以及中斷補記。正式資料於 2026-11-27 至 2026-12-04 蒐集。試玩紀錄以 is_pilot=true 區分，不得混成正式訓練資料。label 依規格離線計算，不加入網頁。

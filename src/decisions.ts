@@ -14,8 +14,8 @@ export function allowedAutoReasons(reasons: string[], moves: number, lastMove: n
 export function automaticReasons(moves: number, pause: number, noProgress: number): string[] {
   const reasons: string[] = []
   if (pause >= config.pause_threshold_s * 1000) reasons.push('long_pause')
-  if (noProgress >= config.no_progress_k) reasons.push('no_progress')
-  if (moves > 0 && moves % config.periodic_every === 0) reasons.push('periodic')
+  if (config.no_progress_k > 0 && noProgress >= config.no_progress_k) reasons.push('no_progress')
+  if (config.periodic_every > 0 && moves > 0 && moves % config.periodic_every === 0) reasons.push('periodic')
   return reasons
 }
 export function drawAutomaticHint(draw: number) {

@@ -1,68 +1,114 @@
-# 河內塔資料蒐集系統
+# Learning Which Hint to Give in the Tower of Hanoi
 
-分支 `collect-system`，版本 `1.0.0-collect-pilot`。依 [原始蒐集規格](https://claude.ai/artifact/7y3oWFBxa3dMAPNDyF7Nsr) 實作，只保留遊戲、隨機提示、匿名事件紀錄與匯出；不含模型、policy、機器人、復原按鈕及用量報告。
+Final project of Group 18, Machine Learning course, Fall 2026.
 
-遊玩網站：https://hanoi-collect.web.app/
+We built a web-based Tower of Hanoi game that shows a **randomly chosen hint** (none, review, subgoal or planning) whenever a player pauses for three seconds. From the logged games we train models that predict progress after a hint, and test offline whether choosing hints with these models would be better than giving them at random.
 
-目前發佈組員試玩：`mode=collect`、`is_pilot=true`、`is_practice=false`。教師審核提示與正式同意文字尚未提供，不能將此版本資料當成正式受試資料。規格的回顧提示保留固定一句，依這局最後一次合法移動填入；不會改成最佳下一步。
+- Game: https://hanoi-collect.web.app
+- Final report: [`report/`](report/)
 
-## 本機執行
+![Overview of the study](figures/fig1_overview.png)
 
-Node.js 24.12+、Java 21+，先執行 `npm ci`。兩個終端分別：
+## Data access
 
-```powershell
-npm run emulators
+**The player data are not in this repository.** They were submitted together with the final report as `Group18_data.zip`. Participants agreed that their data would be used for analysis within this project only, so we do not publish them.
+
+To use the data, extract `Group18_data.zip` **into the project root**. It adds:
+
+- `data/raw/` – the raw event log (12,890 events)
+- `analysis/out/` – decision-point, game, player and fold tables, and the predictions of Model A
+- `analysis/model_B/out/`, `analysis/model_C/part_C/out/` – the inputs and player-level outputs of Models B and C
+
+The files are described in [`data/README.md`](data/README.md). Summary results without individual records are in `analysis/out/` of this repository.
+
+## Results in brief
+
+Data: 113 games from 37 university students; 692 decision points after cleaning, 667 of them automatic (randomized).
+
+| Model | Input | MAE | R² | Policy value vs. random hints [95% CI] |
+|---|---|---|---|---|
+| Mean baseline | – | 2.769 | −0.035 | – |
+| A | recent behavior | 2.468 | 0.101 | −0.339 [−0.624, −0.036] |
+| B | A + 11 skill features | 2.462 | 0.112 | −0.055 [−0.294, 0.182] |
+| C | A + K-Means player type | 2.464 | 0.110 | −0.178 [−0.414, 0.041] |
+
+All models predict progress about 11% better than the baseline on unseen players, but none of them chooses better hints than random assignment. The study could detect only differences of about one label point; the report analyzes why.
+
+## Repository structure
+
+```
+README.md, requirements.txt
+report_analysis.py      comparison of A/B/C, policy evaluation, hint effects, diagnostics, figures
+report/                 final report
+figures/                figures of the report
+data/                   description of the data (files are in Group18_data.zip)
+analysis/
+  preprocess.py         raw log -> decision-point, game and player tables
+  make_folds.py         player-grouped folds shared by all models
+  common.py             feature lists, model definition and cross-validation shared by all models
+  run_A.py              Model A, comparison of algorithms, feature importance
+  model_B/out/          Model B notebooks: skill features, ablation, alternative policy learners
+  model_C/part_C/       Model C: K-Means player types
+  check_solver.py       independent check of the shortest-distance table
+  out/                  summary results; player-level tables come from Group18_data.zip
+src/, public/           web game (React, TypeScript, Vite)
+firestore.rules         validation and access rules of the database
+scripts/                solver table generator and data export
+tests/, *.test.ts       tests of the web game
+docs/                   design, setup and deployment notes (in Chinese)
 ```
 
-```powershell
-npm run dev
+## Reproducing the results
+
+Python 3.11 or newer. First extract `Group18_data.zip` into the project root (see [Data access](#data-access)), then run everything from there.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows;  macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+python analysis/check_solver.py   # 1. verify the shortest-distance table (3 to 7 disks)
+python analysis/preprocess.py     # 2. raw log -> analysis/out/*.csv
+python analysis/make_folds.py     # 3. player-grouped folds
+python analysis/run_A.py          # 4. Model A                       (about 1 min)
+python report_analysis.py         # 5. A/B/C comparison and figures  (about 2 min)
 ```
 
-開啟 Vite 顯示的網址（通常 http://localhost:5173），資料管理頁 http://127.0.0.1:4000 。網頁應顯示「本機測試環境」。關閉 Emulator 時 Ctrl+C，等待資料匯出完畢。
+All random seeds are fixed. Steps 2 and 3 can be skipped, because their outputs are included in the zip file. Step 1 needs no player data.
 
-## 玩家流程
+Models B and C have their own instructions: run the five notebooks from `analysis/model_B/out/` in the order given in [its README](analysis/model_B/out/README.md), and run `c_cluster.py` followed by `c_analysis.py` in [`analysis/model_C/part_C/`](analysis/model_C/part_C/README.md).
 
-取得匿名代碼 → 勾選組員試玩同意 → 第 1 局 3 盤 → 第 2 局 4 盤 → 自動記錄 session_end → 等待待傳送歸零 → 換下一位玩家。重新開始同一局會增加 attempt_no，game_order_index 不變。可主動結束，也有每局 600 秒上限。盤數序列在 src/config.ts 設定，修改參數時須同步規則 snapshot 並換版本。引擎、距離表與子目標支援 3、4、5 盤；預設流程依規格為 [3,4]。
+| Result in the report | Produced by |
+|---|---|
+| Data set, features, label, folds | `preprocess.py`, `make_folds.py` |
+| Table IV, algorithms and Model A; Fig. 4 | `run_A.py` → `out/A_*.csv` |
+| Table IV, Models A, B and C | `report_analysis.py` → `out/report/prediction.csv` |
+| Tables V and VIII (Model B) | notebooks in `analysis/model_B/out/` |
+| Table VI (Model C) | scripts in `analysis/model_C/part_C/` |
+| Table VII, Fig. 5 | `report_analysis.py` → `out/report/policy_outcome_*.csv` |
+| Tables IX and X | `report_analysis.py` → `out/report/hint_effects*.csv` |
+| Section VII, sensitivity checks | `report_analysis.py` → `out/report/diagnostics.txt`, `sensitivity.csv` |
 
-自動決策四種 arm 各 25%；主動求助從三種提示各 1/3。最早完成 2 次合法移動後才有決策，決策間隔至少 5 步且 15 秒。事件先保存在 IndexedDB，約 2 秒沒有新事件時送出，失敗自動重試，僅伺服器確認才算送達。請同一玩家只開一個遊戲分頁。
+## Running the game locally
 
-分頁突然關閉或重新整理時，下一次開啟會以本機事件補記 page_interrupted；未完成局為 abandoned。中斷局的 active_duration_ms 只算最後可觀測時間並標記 duration_is_estimated=true，不假裝知道實際關頁時刻。如果裝置不再回來或清除儲存，無法保證補出結尾。
+Node.js 24.12 or newer and Java 21 or newer (for the Firebase emulators).
 
-## 部署 Firebase Spark
-
-專案固定 hanoi-collect，使用 Anonymous Auth、Firestore Standard、傳統靜態 Hosting，不需要 Functions 或 Blaze。
-
-```powershell
-Copy-Item .env.cloud.example .env.cloud.local
-npx firebase login
-npm run deploy:spark
+```bash
+npm ci
+npm run emulators     # terminal 1
+npm run dev           # terminal 2, then open the address shown (usually http://localhost:5173)
 ```
 
-已有 .env.cloud.local 時不用再次複製。Authentication 必須啟用 Anonymous。deploy:spark 自動 build:cloud，發布 Hosting、Rules、Indexes。環境錯誤會阻止雲端建置。部署與驗收見 [backend-setup.md](docs/backend-setup.md)。
+Checks: `npm test`, `npm run lint`, `npm run build`, `npm run test:emulator`.
 
-## 匯出與共用 Solver
+Study settings (disks, trigger, hint probabilities) are in `src/config.ts`, hint texts in `src/hints.json` and the consent text in `src/study.json`. Changing the settings also requires updating the snapshot in `firestore.rules`. See [`docs/backend-setup.md`](docs/backend-setup.md) for deployment and data export, and [`docs/requirements.md`](docs/requirements.md) for the design and its changes.
 
-「匯出 JSONL」匯出這個瀏覽器的紀錄，包含待傳與遭拒資料。管理者整庫匯出：
+## Method in short
 
-```powershell
-npm run export:events
-npm run export:events -- --cloud --confirm-cloud --kind pilot
-```
+- **Randomization.** At each automatic decision point the four hint types have probability 0.25 each. The probability and the random draw are logged, which makes unbiased offline evaluation possible.
+- **No leakage across players.** Folds are grouped by player, and all preprocessing is fitted on the training folds.
+- **Policy evaluation.** Doubly robust estimates with player-level bootstrap intervals.
 
-雲端匯出需管理者 ADC；玩家不能讀取資料。可選 --kind pilot|formal|all，輸出在 exports/。正式事件目前不開放寫入，避免誤收。
+## Team
 
-src/solver-table.json 是網頁與 Python 共用的 351 狀態距離／optimal_moves 表。重新產生：`npm run build:solver`。Python 可用標準 json.load 讀取，`python analysis/check_solver.py` 以獨立 BFS 驗證。label 留待離線分析，不在遊戲內計算。
-
-## 驗證
-
-```powershell
-npm test
-npm run lint
-npm run build
-npm run build:cloud
-npm run test:emulator
-```
-
-整合測試只用獨立 demo-hanoi-spark-tests 的 9199/8180 埠，不會清除一般試玩資料。規格對照與已知差異見 [requirements.md](docs/requirements.md)，資料結構見 [backend-handoff.md](docs/backend-handoff.md)。
-
-已成功部署與雲端驗收，見 [部署紀錄](docs/deployment.md)。
+白騏菫, 呂柏叡, 陳昊廷, 盧昱辰, 藍紹庭. Individual contributions are listed in the final report.

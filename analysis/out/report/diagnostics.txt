@@ -1,0 +1,11 @@
+variance explained by hint type: 0.0020
+games not solved: 55 / 113
+last-5 optimal rate > 0.4: 0.396
+hints visible < 1 s: 155 / 515
+no-hint samples that saw a hint before the next move: 35 / 152
+windows containing a later decision point: 0.430
+raw automatic draws: {'subgoal': 231, 'review': 227, 'planning': 194, 'none': 191}  retained: {'none': 0.796, 'planning': 0.732, 'review': 0.815, 'subgoal': 0.814}
+equal allocation test: raw p = 0.094, after cleaning p = 0.021
+five most active players: 0.366 of samples
+minimum detectable difference from no hint (80% power, 5% level, samples independent): {'review': 1.0, 'subgoal': 1.0, 'planning': 1.07}
+samples per hint needed to detect 0.2: 4167; 0.5: 667

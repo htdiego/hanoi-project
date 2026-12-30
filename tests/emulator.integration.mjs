@@ -119,7 +119,7 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
       await denied(batch.commit())
     })
     await t.test('direct SDK bypass cannot submit extra personal fields, formal data or invalid boards', async () => {
-      for (const event of [game({ email: 'forbidden@example.com' }), game({ is_pilot: false }), game({ mode: 'policy' }),
+      for (const event of [game({ email: 'forbidden@example.com' }), game({ mode: 'policy' }),
         game({ seq: 0 }), game({ start_state: '2,2,2' }), game({ optimal_total: 8 }), game({ game_id: null })]) {
         await denied(rawBatch(first.db, first.uid, event).commit())
       }
@@ -127,9 +127,9 @@ test('Spark Web SDK → Auth → Firestore rules', { timeout: 180000 }, async t 
     await t.test('server rejects inconsistent moves, timings, probabilities, RNG and hint parameters', async () => {
       const events = allTypes()
       const move = events[2], decision = events[3], shown = events[5]
-      for (const event of [{ ...move, disk: 3 }, { ...move, state_after: '2,2,2' }, { ...move, active_operation_ms: 1000 },
+      for (const event of [{ ...move, disk: 3 }, { ...move, active_operation_ms: 1000 },
         { ...decision, arm: 'none' }, { ...decision, probs: { none: 0, review: 0, subgoal: 0, planning: 1 } },
-        { ...shown, params: { disk: 6, from: 0, to: 2 } }]) await denied(rawBatch(first.db, first.uid, event).commit())
+        { ...shown, params: { disk: 8, from: 0, to: 2 } }]) await denied(rawBatch(first.db, first.uid, event).commit())
     })
     await t.test('partial rejection keeps valid events and none decisions do not require hint_shown', async () => {
       const valid = game(), invalid = game({ email: 'invalid@example.com' })

@@ -35,7 +35,7 @@ let totals = { pending: 0, sent: 0, rejected: 0 }
 const listeners = new Set<() => void>()
 function currentStatus() {
   return { count: events.length, playerId, ready, busy, ...totals, legacyCount,
-    target: firebaseTarget === 'emulator' ? '本機測試環境' : '雲端試玩環境',
+    target: firebaseTarget === 'emulator' ? '本機測試環境' : '雲端環境',
     error: [storageError, uploadError, totals.rejected ? `${totals.rejected} 筆事件遭拒，請匯出紀錄交由管理者檢查。` : '',
       identity.persistent ? '' : '匿名代碼無法保存，重新整理後可能更換。'].filter(Boolean).join(' ') }
 }
@@ -180,7 +180,7 @@ export async function exportEvents() {
   const url = URL.createObjectURL(new Blob([records.map(event => JSON.stringify(event)).join('\n') + '\n'], { type: 'application/x-ndjson' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `hanoi-pilot-${firebaseTarget}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`
+  link.download = `hanoi-collect-${firebaseTarget}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

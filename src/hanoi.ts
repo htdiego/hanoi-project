@@ -2,7 +2,7 @@ import { distanceFromState } from './solver.ts'
 export type Board = number[][]
 
 export function createBoard(count: number): Board {
-  if (!Number.isInteger(count) || count < 3 || count > 5) throw new RangeError('圓盤數需為 3 到 5')
+  if (!Number.isInteger(count) || count < 3 || count > 7) throw new RangeError('圓盤數需為 3 到 7')
   return [Array.from({ length: count }, (_, i) => count - i), [], []]
 }
 

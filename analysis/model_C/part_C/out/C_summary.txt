@@ -1,0 +1,19 @@
+Part C results (15 folds, target=y_label)
+
+                  MAE            RMSE              R2        
+                 mean     std    mean     std    mean     std
+model                                                        
+dummy_mean     2.7690  0.1838  3.2420  0.1834 -0.0355  0.0406
+rf_C_cluster   2.4644  0.1257  2.9969  0.1598  0.1096  0.1045
+rf_C_interact  2.4653  0.1308  2.9970  0.1630  0.1092  0.1081
+rf_baseline    2.4678  0.1259  3.0091  0.1682  0.1012  0.1164
+
+KMeans k=3 silhouette on training players: mean=0.320 std=0.045
+Cluster stability (share of folds a player gets their modal cluster): mean=0.932, min=0.533
+
+Descriptive cluster profile, fit on all 37 players (medians, NOT used in CV):
+         n_players  optimal_rate  reverse_rate  revisit_rate  illegal_rate  median_pause_ms  excess_ratio_solved
+cluster                                                                                                         
+0                5         0.200         0.080         0.250         0.111          1121.00                  NaN
+1                7         0.838         0.008         0.014         0.011           349.00                1.161
+2               25         0.476         0.033         0.144         0.047           498.15                2.332

@@ -1,0 +1,12 @@
+feature,matched
+optimal_rate_so_far,692
+last5_optimal_rate,692
+last10_optimal_rate,692
+subgoal_disk_frac,692
+n_on_goal,692
+prior_games,692
+prior_solved_rate,692
+prior_optimal_rate,692
+prior_excess_ratio,692
+prior_illegal_rate,692
+prior_median_pause_ms,692

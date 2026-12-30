@@ -5,17 +5,17 @@ const uuid = z.uuid()
 const ms = z.number().finite().nonnegative()
 const count = z.int().nonnegative().max(1_000_000)
 const peg = z.int().min(0).max(2)
-const state = z.string().regex(/^[012](,[012]){2,4}$/)
-const dist = z.int().min(0).max(31)
+const state = z.string().regex(/^[012](,[012]){2,6}$/)
+const dist = z.int().min(0).max(127)
 const probs = z.object({ none: z.number(), review: z.number(), subgoal: z.number(), planning: z.number() }).strict()
-const moveParams = z.union([z.object({ disk: z.int().min(1).max(5), from: peg, to: peg }).strict(), z.object({ k: z.int().min(1).max(4), peg }).strict()]).nullable()
+const moveParams = z.union([z.object({ disk: z.int().min(1).max(7), from: peg, to: peg }).strict(), z.object({ k: z.int().min(1).max(6), peg }).strict()]).nullable()
 const base = z.object({
   event_id: uuid, player_id: uuid, session_id: uuid, game_id: uuid.nullable(),
   seq: z.int().positive().max(1_000_000),
   t_client: z.iso.datetime(), t_mono_ms: ms,
   app_version: z.string().min(1).max(64), config_hash: z.string().min(1).max(128),
-  // This release accepts pilot/practice data only. Formal collection needs its own reviewed schema.
-  is_pilot: z.literal(true), is_practice: z.boolean(),
+  // Pilot (teammate trial) and formal collection data share one schema; is_pilot separates them.
+  is_pilot: z.boolean(), is_practice: z.boolean(),
 })
 const legacyConfigSnapshot = z.object({
   mode: z.literal('prototype'), game_time_limit_s: count, min_moves_before_first: count,
@@ -25,7 +25,7 @@ const legacyConfigSnapshot = z.object({
   arm_probs: probs, hint_policy: z.string().max(128), requested_arm_probs: probs,
 }).strict()
 const configSnapshot = z.union([legacyConfigSnapshot, legacyConfigSnapshot.extend({
-  mode: z.literal('collect'), n_disks_per_game: z.array(z.int().min(3).max(5)).min(2).max(3),
+  mode: z.literal('collect'), n_disks_per_game: z.array(z.int().min(3).max(7)).min(2).max(3),
   order_mode: z.literal('fixed'), label_penalty_a: z.number().nonnegative(), label_penalty_b: z.number().nonnegative(),
 }).strict()])
 
@@ -35,11 +35,11 @@ export const eventSchema = z.discriminatedUnion('type', [
     consent: z.boolean().optional(), consent_version: z.string().min(1).max(128).optional(), device_type: z.enum(['phone', 'tablet', 'desktop']).optional(),
     input_type: z.enum(['touch', 'mouse']).optional(),
   }).strict(),
-  base.extend({ type: z.literal('game_start'), game_id: uuid, n_disks: z.int().min(3).max(5),
+  base.extend({ type: z.literal('game_start'), game_id: uuid, n_disks: z.int().min(3).max(7),
     attempt_no: z.int().positive(), game_order_index: z.int().positive().optional(),
     start_state: state, mode: z.enum(['prototype', 'collect']), optimal_total: dist,
   }).strict(),
-  base.extend({ type: z.literal('move'), game_id: uuid, disk: z.int().min(1).max(5), from_peg: peg, to_peg: peg,
+  base.extend({ type: z.literal('move'), game_id: uuid, disk: z.int().min(1).max(7), from_peg: peg, to_peg: peg,
     is_legal: z.boolean(), move_idx: z.int().positive().nullable(), state_before: state, state_after: state,
     dist_before: dist, dist_after: dist, is_optimal: z.boolean(), is_reverse: z.boolean(),
     visit_count_after: count, hint_visible: z.boolean(), t_pick_ms: ms, t_drop_ms: ms,

@@ -1,0 +1,5 @@
+cohort,n_dp,n_players,n_games,n_full,n_zero_move,n_no_end,mean_reward
+auto_first_observed,724,33,87,706,0,60,0.9116022099447514
+auto_first_recorded,754,34,95,706,30,69,0.8753315649867374
+clean_auto,667,33,83,649,0,56,0.7706146926536732
+clean_requested,25,11,16,21,0,8,0.22

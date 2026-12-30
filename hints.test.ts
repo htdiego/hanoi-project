@@ -8,7 +8,7 @@ assert.equal(drawRequestedHint(2/3), 'planning')
 assert.equal(drawRequestedHint(.99999), 'planning')
 assert.throws(() => drawRequestedHint(1))
 assert.equal(renderHint('{disk} {from} {to}', {disk:2,from:0,to:2}), '2 A C')
-for (const n of [3,4,5]) for(let code=0;code<3**n;code++) {
+for (const n of [3,4,5,6,7]) for(let code=0;code<3**n;code++) {
   let encoded=code
   const positions=Array.from({length:n},()=>{const p=encoded%3;encoded=Math.floor(encoded/3);return p})
   const board:number[][]=[[],[],[]]

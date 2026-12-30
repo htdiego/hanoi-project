@@ -3,7 +3,7 @@ import { moveDisk, serializeBoard } from '../src/hanoi.ts'
 
 // The same checked-in table is consumed by the web game and Python analysis.
 const tables = {}
-for (const n of [3, 4, 5]) {
+for (const n of [3, 4, 5, 6, 7]) {
   const goal = [[], [], Array.from({ length: n }, (_, i) => n - i)]
   const distances = new Map([[serializeBoard(goal), 0]])
   const queue = [goal]
@@ -31,4 +31,4 @@ for (const n of [3, 4, 5]) {
   }).sort(([a], [b]) => a.localeCompare(b)))
 }
 writeFileSync(new URL('../src/solver-table.json', import.meta.url), JSON.stringify({ schema: 1, goal_peg: 2, tables }, null, 2) + '\n')
-console.log('Generated shared BFS distances and optimal moves for all 351 states.')
+console.log('Generated shared BFS distances and optimal moves for all 3-7 disk states.')

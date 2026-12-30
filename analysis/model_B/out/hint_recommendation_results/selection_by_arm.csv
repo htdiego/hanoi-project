@@ -1,0 +1,8 @@
+requested,arm,n_all,n_clean,game_has_seq_gap,fut_window_full,repeated_position,is_review_empty,no_future_label,retention_rate
+False,none,191,152,11,182,16,0,4,0.7958115183246073
+False,planning,194,142,11,176,15,0,12,0.7319587628865979
+False,review,227,185,6,214,14,21,7,0.8149779735682819
+False,subgoal,231,188,8,216,10,0,10,0.8138528138528138
+True,planning,9,6,1,8,1,0,0,0.6666666666666666
+True,review,12,7,0,12,2,3,0,0.5833333333333334
+True,subgoal,17,12,0,13,2,0,1,0.7058823529411765

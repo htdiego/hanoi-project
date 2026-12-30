@@ -1,0 +1,9 @@
+# Python 3.11 or newer. Tested with numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1,
+# scipy 1.17.1 and matplotlib 3.11.2 on Python 3.11.
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+scipy>=1.13
+matplotlib>=3.9
+# only needed to open the Model B notebooks
+jupyter

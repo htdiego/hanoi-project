@@ -1,0 +1,12 @@
+split,change,MAE,R2
+grouped by player,default,2.468,0.101
+random rows (leaky),default,2.315,0.208
+grouped by player,{'n_estimators': 100},2.47,0.098
+grouped by player,{'n_estimators': 600},2.466,0.101
+grouped by player,{'max_depth': 4},2.476,0.107
+grouped by player,{'max_depth': None},2.47,0.096
+grouped by player,{'min_samples_leaf': 2},2.461,0.099
+grouped by player,{'min_samples_leaf': 10},2.467,0.108
+grouped by player,{'min_samples_leaf': 20},2.48,0.109
+grouped by player,{'max_features': 0.3},2.478,0.106
+grouped by player,{'max_features': 1.0},2.476,0.083

@@ -1,6 +1,0 @@
-{
-  "review": { "id": "collect-review-v3", "text": "你剛剛把 {disk} 號盤從 {from} 柱移到 {to} 柱。剩下的盤子是不是也可以這樣做？" },
-  "review_empty": { "id": "collect-review-empty-v1", "text": "你還沒有移動盤子。看看最上面的盤子，想一想可以先移哪一個？" },
-  "subgoal": { "id": "collect-subgoal-v1", "text": "先把 {disks} 移到 {peg} 柱。", "single_disk": "{disk} 號盤", "disk_stack": "1 到 {k} 號盤" },
-  "planning": { "id": "demo-planning-v1", "text": "先想想接下來要走幾步，再動手。" }
-}

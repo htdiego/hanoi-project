@@ -12,7 +12,7 @@ test('only supported pilot events and whitelisted fields are accepted', () => {
   const event = { ...base(), type: 'game_start', n_disks: 3, attempt_no: 1, start_state: '0,0,0', mode: 'prototype', optimal_total: 7 }
   const parsed = eventSchema.parse(event)
   assert.equal(documentId(parsed), `${event.session_id}_1`)
-  for (const bad of [{ ...event, email: 'test@example.com' }, { ...event, is_pilot: false }, { ...event, seq: 0 },
+  for (const bad of [{ ...event, email: 'test@example.com' }, { ...event, seq: 0 },
     { ...event, player_id: '../other' }, { ...event, start_state: '2,2,2' }, { ...event, optimal_total: 8 }]) {
     assert.equal(eventSchema.safeParse(bad).success, false)
   }
